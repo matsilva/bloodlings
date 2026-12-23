@@ -1,0 +1,33 @@
+namespace bloodlings
+
+priv fn three() -> Course {
+    let ex: Vec<Exercise> = []
+    for n in ["a1", "b1", "c1"] {
+        ex.push(Exercise { name: n.clone(), dir: "00_x", module: "X", expect: "test", hint: "h" })
+    }
+    Course { exercises: move ex }
+}
+
+test "progress survives a round trip" {
+    let p = Progress { current: "b1", done: ["a1", "c1"] }
+    let back = parse_progress(format_progress(p))
+    assert back == p
+}
+
+test "parse_progress ignores comments and repeated names" {
+    let p = parse_progress("# hi\ncurrent=b1\ndone=a1\ndone=a1\n")
+    assert p.current == "b1"
+    assert p.done == ["a1"]
+}
+
+test "next_pending skips finished exercises and wraps around" {
+    let c = three()
+    let p = Progress { current: "b1", done: ["c1"] }
+    assert next_pending(c, p, "b1") == .Some("a1")
+    assert first_pending(c, p) == .Some("a1")
+    p.mark_done("a1")
+    assert next_pending(c, p, "b1") == .Some("b1")
+    p.mark_done("b1")
+    assert next_pending(c, p, "b1") == .None
+    assert done_count(c, p) == 3
+}

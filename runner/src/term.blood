@@ -1,0 +1,89 @@
+namespace bloodlings
+
+pub const ESC: str = "\u{1b}"
+
+/// Colors and styles, or plain text when `NO_COLOR` is set.
+@derive(Copy, Eq)
+pub struct Paint { pub on: bool }
+
+pub fn Paint.detect() -> Paint needs { std.sys.Env } {
+    let off = std.sys.Env.var("NO_COLOR") is .Some(v) && !v.is_empty()
+    Paint { on: !off }
+}
+
+pub fn Paint.wrap(p: Paint, code: str, s: str) -> str {
+    if p.on { "$ESC[${code}m$s$ESC[0m" } else { s.clone() }
+}
+
+pub fn Paint.bold(p: Paint, s: str) -> str { p.wrap("1", s) }
+pub fn Paint.dim(p: Paint, s: str) -> str { p.wrap("2", s) }
+pub fn Paint.red(p: Paint, s: str) -> str { p.wrap("31", s) }
+pub fn Paint.green(p: Paint, s: str) -> str { p.wrap("32", s) }
+pub fn Paint.yellow(p: Paint, s: str) -> str { p.wrap("33", s) }
+pub fn Paint.cyan(p: Paint, s: str) -> str { p.wrap("36", s) }
+pub fn Paint.inverse(p: Paint, s: str) -> str { p.wrap("7", s) }
+
+/// Writes to standard output and ignores a closed pipe.
+pub fn say(s: str) needs { std.sys.Stdio } {
+    let _ = try std.sys.Stdio.write_out(s)
+}
+
+/// `Progress: [=======>------] 12/96`, `width` characters between the brackets.
+pub fn progress_bar(p: Paint, done: u64, total: u64, width: u64) -> str {
+    let w = if width < 10 { 10 } else { width }
+    let filled = if total == 0 { 0 } else { done * w / total }
+    let bar = ""
+    if filled > 0 {
+        let head = if done == total { "=" } else { ">" }
+        bar.push(p.green("${std.text.repeat("=", filled - 1)}$head"))
+    }
+    if w > filled { bar.push(p.red(std.text.repeat("-", w - filled))) }
+    let pct = if total == 0 { 0 } else { done * 100 / total }
+    "Progress: [$bar] $done/$total ($pct%)"
+}
+
+/// Pads `s` with spaces up to `width` bytes.
+pub fn pad(s: str, width: u64) -> str {
+    if s.len() >= width { return s.clone() }
+    "$s${std.text.repeat(" ", width - s.len())}"
+}
+
+/// A key the learner pressed in watch mode.
+@derive(Copy, Eq, Show)
+pub enum Key {
+    Nothing
+    Char(u8)
+    Up
+    Down
+    Enter
+    Escape
+    Quit
+}
+
+/// Reads one key from standard input, or `.Nothing` after `timeout_ns`. `.None` waits for ever.
+pub fn read_key(mut poller: std.sys.Poller, mut events: Vec<std.sys.PollEvent>, mut buf: std.bytes.Bytes, timeout_ns: Option<u64>) -> Key needs { std.sys.Poll, std.sys.Stdio } fails { std.sys.IoError } {
+    events.clear()
+    let ready = std.sys.Poll.wait(mut poller, mut events, timeout_ns)?
+    if ready == 0 { return .Nothing }
+    buf.clear()
+    let got = std.sys.Stdio.read_in(mut buf)?
+    if got == 0 { return .Quit }
+    key_of(buf.view_of())
+}
+
+pub fn key_of(b: [u8]) -> Key {
+    if b.len() == 0 { return .Nothing }
+    let c = b[0]
+    if c == 3 || c == 4 { return .Quit }
+    if c == 27 {
+        if b.len() >= 3 && (b[1] == '[' || b[1] == 'O') {
+            if b[2] == 'A' { return .Up }
+            if b[2] == 'B' { return .Down }
+            return .Nothing
+        }
+        return .Escape
+    }
+    if c == '\r' || c == '\n' { return .Enter }
+    if c >= 'A' && c <= 'Z' { return .Char(c + 32) }
+    .Char(c)
+}

@@ -1,0 +1,61 @@
+namespace bloodlings
+
+priv const SAMPLE: str = r#"# A module.
+title = "Functions"
+
+[[exercises]]
+name = "functions1"
+expect = "type_mismatch"
+hint = '''
+The last expression is the result.
+Remove the `let`.
+'''
+
+[[exercises]]
+name = "functions2"
+expect = "test"
+hint = 'One line.'
+"#
+
+test "parse_info reads every exercise in order" {
+    let found = parse_info("01_functions", SAMPLE)?
+    assert found.len() == 2
+    assert found[0].name == "functions1"
+    assert found[0].dir == "01_functions"
+    assert found[0].module == "Functions"
+    assert found[0].expect == "type_mismatch"
+    assert found[0].hint == "The last expression is the result.\nRemove the `let`."
+    assert found[1].name == "functions2"
+    assert found[1].expect == "test"
+    assert found[1].hint == "One line."
+    assert found[1].path() == "exercises/01_functions/functions2.blood"
+    assert found[1].solution_path() == "solutions/01_functions/functions2.blood"
+}
+
+test "parse_info refuses an exercise without a hint" {
+    let text = "title = \"T\"\n[[exercises]]\nname = \"a1\"\nexpect = \"test\"\n"
+    let refused = try parse_info("00_x", text)
+    assert refused.is_err()
+}
+
+test "parse_info refuses an unclosed string" {
+    let text = "title = \"T\"\n[[exercises]]\nname = \"a1\"\nexpect = \"test\"\nhint = '''\nnever closed\n"
+    let refused = try parse_info("00_x", text)
+    assert refused.is_err()
+}
+
+test "is_name accepts snake case only" {
+    assert is_name("functions1")
+    assert is_name("type_mismatch")
+    assert !is_name("1abc")
+    assert !is_name("Type")
+    assert !is_name("")
+}
+
+test "Course.find accepts a name or a path" {
+    let found = parse_info("01_functions", SAMPLE)?
+    let c = Course { exercises: move found }
+    assert c.find("functions2") == .Some(1)
+    assert c.find("exercises/01_functions/functions1.blood") == .Some(0)
+    assert c.find("nope") == .None
+}

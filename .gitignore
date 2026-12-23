@@ -1,0 +1,6 @@
+# Blood stores and build output
+.blood/
+.bloodlings/
+
+# Your progress through the course
+.bloodlings-state.txt

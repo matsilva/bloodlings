@@ -1,0 +1,6 @@
+/// The Bloodlings course runner: watch mode, hints, progress and verification.
+Package {
+    name: "bloodlings"
+    src: "src"
+    entry: "bloodlings.main"
+}

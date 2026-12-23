@@ -1,0 +1,238 @@
+namespace bloodlings
+
+/// What Blood made of one exercise file.
+@derive(Eq, Show)
+pub enum Outcome {
+    /// It compiles and every test passes. `tests` is how many ran.
+    Passed { tests: u64, report: str }
+    /// It doesn't compile. `errors` holds the names of the errors, such as `type_mismatch`.
+    Refused { errors: Vec<str>, report: str }
+    /// It compiles, but a test fails, no test ran, or it took too long.
+    Failed { report: str }
+}
+
+pub fn Outcome.passed(o: Outcome) -> bool { o is .Passed { .. } }
+
+pub fn Outcome.report(o: Outcome) -> str {
+    match o {
+        .Passed { report, .. } => report.clone(),
+        .Refused { report, .. } => report.clone(),
+        .Failed { report } => report.clone(),
+    }
+}
+
+/// A short description, such as `refused with type_mismatch`.
+pub fn Outcome.summary(o: Outcome) -> str {
+    match o {
+        .Passed { tests, .. } => if tests == 1 { "passed (1 test)" } else { "passed ($tests tests)" },
+        .Refused { errors, .. } => if errors.is_empty() { "refused" } else { "refused with ${std.text.join(errors, ", ")}" },
+        .Failed { .. } => "compiled, but a test failed",
+    }
+}
+
+/// Exercises may use no files, network, processes or C code, so the compiler refuses code that tries.
+priv const EXERCISE_PACKAGE: str = "Package { name: \"exercise\", caps: [], test_caps: [] }\n"
+
+/// How long one test may run before Blood stops it, in seconds.
+priv const TEST_SECONDS: str = "10"
+
+/// The kernel limits each Blood process, because a wrong answer can easily loop forever while it
+/// fills memory. macOS ignores the memory limit.
+priv const LIMITS: str = "ulimit -t 120 2>/dev/null; ulimit -d 4194304 2>/dev/null; exec \"$@\""
+
+priv const RUN_LIMIT_NS: u64 = 180_000_000_000
+
+/// One exercise copied into a folder of its own, ready to be judged.
+pub struct Job {
+    /// The file the learner sees, such as `exercises/01_functions/functions1.blood`.
+    pub shown_path: str
+    pub name: str
+    /// The scratch folder, a package of its own.
+    pub work: str
+}
+
+/// The Blood compiler to run: `BLOODLINGS_BLOOD`, or `blood` from the PATH.
+pub fn blood_program() -> str needs { std.sys.Env } {
+    if std.sys.Env.var("BLOODLINGS_BLOOD") is .Some(p) && !p.trim().is_empty() { return p.trim() }
+    "blood"
+}
+
+/// Copies `source` into `work` as a package of its own, named so that Blood's reports mention
+/// the exercise's file name.
+pub fn prepare(name: str, source: str, shown_path: str, work: str) -> Job needs { std.sys.Fs } fails { Trouble } {
+    try {
+        std.sys.Fs.make_dir_all(work)?
+        let manifest = "$work/package.blood"
+        let same = if std.sys.Fs.exists(manifest)? { std.sys.Fs.read_text(manifest)? == EXERCISE_PACKAGE } else { false }
+        if !same { std.sys.write_text(manifest, EXERCISE_PACKAGE)? }
+        let code = std.sys.Fs.read_text(source)?
+        let target = "$work/$name.blood"
+        let old = if std.sys.Fs.exists(target)? { std.sys.Fs.read_text(target)? } else { "" }
+        // Leave an unchanged file alone, so that Blood can reuse what it knows about it.
+        if old != code || old.is_empty() { std.sys.write_text(target, code)? }
+        Job { shown_path: shown_path.clone(), name: name.clone(), work: work.clone() }
+    } catch {
+        std.sys.IoError { kind, path } => fail Trouble { message: "Can't prepare `$shown_path`: ${std.text.show(kind)} $path" },
+        std.Malformed { .. } => fail Trouble { message: "`$source` isn't UTF-8 text." },
+    }
+}
+
+priv fn blood_command(args: Vec<str>, cwd: str) -> std.sys.Command needs { std.sys.Env } {
+    let words: Vec<str> = ["-c", LIMITS.clone(), "sh", blood_program()]
+    for a in args { words.push(a.clone()) }
+    std.sys.Command {
+        program: "/bin/sh",
+        args: move words,
+        cwd: cwd.clone(),
+        stdout: .Capture,
+        stderr: .MergeStdout,
+        timeout_ns: RUN_LIMIT_NS,
+    }
+}
+
+priv fn check_command(job: Job) -> std.sys.Command needs { std.sys.Env } {
+    blood_command(["--no-color", "check"], job.work)
+}
+
+priv fn test_command(job: Job) -> std.sys.Command needs { std.sys.Env } {
+    blood_command(["--no-color", "test", "--engine", "vm", "--timeout", TEST_SECONDS], job.work)
+}
+
+/// Compiles one exercise and runs its tests.
+pub fn judge(job: Job) -> Outcome needs { std.sys.Process, std.sys.Env } fails { Trouble } {
+    let checked = run(check_command(job))?
+    if refusal(job, checked) is .Some(o) { return o }
+    let tested = run(test_command(job))?
+    test_outcome(job, tested)
+}
+
+/// Judges many exercises at once, `width` at a time. The outcomes are in the order of `jobs`.
+pub fn judge_all(jobs: Vec<Job>, width: u64) -> Vec<Outcome> needs { std.sys.Process, std.sys.Env } fails { Trouble } {
+    let checks: Vec<std.sys.Command> = [check_command(j) for j in jobs]
+    let checked = std.sys.run_batch(checks, width) catch {
+        std.sys.IoError { kind, path } => fail Trouble { message: "Can't run Blood: ${std.text.show(kind)} $path" },
+    }
+    let outcomes: Vec<Option<Outcome>> = []
+    let tests: Vec<std.sys.Command> = []
+    let tested_at: Vec<u64> = []
+    for i in 0..jobs.len() {
+        let r = refusal(jobs[i], checked[i])
+        if r.is_none() {
+            tests.push(test_command(jobs[i]))
+            tested_at.push(i)
+        }
+        outcomes.push(move r)
+    }
+    let tested = std.sys.run_batch(tests, width) catch {
+        std.sys.IoError { kind, path } => fail Trouble { message: "Can't run Blood: ${std.text.show(kind)} $path" },
+    }
+    for k in 0..tested_at.len() {
+        let i = tested_at[k]
+        outcomes[i] = .Some(test_outcome(jobs[i], tested[k]))
+    }
+    let done: Vec<Outcome> = []
+    for o in move outcomes {
+        done.push(o ?? Outcome.Failed { report: "Blood gave no answer." })
+    }
+    done
+}
+
+priv fn run(cmd: std.sys.Command) -> std.sys.Output needs { std.sys.Process } fails { Trouble } {
+    let program = blood_program_of(cmd)
+    std.sys.Process.run_status(cmd) catch {
+        std.sys.IoError { kind, path } => fail Trouble { message: "Can't run `$program`: ${std.text.show(kind)} $path. Is Blood installed and on your PATH?" },
+    }
+}
+
+priv fn blood_program_of(cmd: std.sys.Command) -> str {
+    if cmd.args.len() > 3 { cmd.args[3].clone() } else { "blood" }
+}
+
+/// `.None` when `blood check` accepted the code.
+priv fn refusal(job: Job, out: std.sys.Output) -> Option<Outcome> {
+    if out.timed_out { return .Some(Outcome.Failed { report: "Blood took too long to check this file." }) }
+    if out.status is .Code(0) { return .None }
+    let text = "${out.stdout}${out.stderr}"
+    if text.contains("not found") && !text.contains("rejected") {
+        return .Some(Outcome.Refused { errors: [], report: "Blood couldn't run:\n$text" })
+    }
+    let report = clean(job, text)
+    .Some(Outcome.Refused { errors: error_names(job.name, text), report })
+}
+
+priv fn test_outcome(job: Job, out: std.sys.Output) -> Outcome {
+    let text = "${out.stdout}${out.stderr}"
+    let report = clean(job, text)
+    if out.timed_out { return Outcome.Failed { report: "The tests took too long and were stopped. Look for a loop that never ends.\n$report" } }
+    let passed = count_after(text, "passed=")
+    let failed = count_after(text, "failed=")
+    let refused = count_after(text, "refused=")
+    if out.status is .Code(0) && passed > 0 && failed == 0 && refused == 0 {
+        return Outcome.Passed { tests: passed, report }
+    }
+    if passed == 0 && failed == 0 && text.contains("no matching tests") {
+        return Outcome.Failed { report: "No test ran. Every exercise needs the tests below the marker line.\n$report" }
+    }
+    if refused > 0 && text.contains("rejected") {
+        return Outcome.Refused { errors: error_names(job.name, text), report }
+    }
+    Outcome.Failed { report }
+}
+
+/// The names in reports such as `[check] rejected type_mismatch: ...` about this exercise's file.
+/// A report can span lines: it starts at `rejected` and its location may come a few lines later.
+pub fn error_names(name: str, text: str) -> Vec<str> {
+    let file = "$name.blood:"
+    let names: Vec<str> = []
+    let current = ""
+    let ours = false
+    for line in text.lines() {
+        if (try line.find("rejected ")) is .Ok(at) {
+            if ours && !current.is_empty() && !names.contains(current) { names.push(current.clone()) }
+            let from = at + 9
+            let to = from
+            while to < line.len() && (line.byte(to) == '_' || (line.byte(to) >= 'a' && line.byte(to) <= 'z')) { to += 1 }
+            current = line[from..to].clone()
+            ours = false
+        }
+        if line.contains(file) { ours = true }
+    }
+    if ours && !current.is_empty() && !names.contains(current) { names.push(current.clone()) }
+    names
+}
+
+/// The number after `key` in Blood's summary line, such as `passed=3`, or 0.
+pub fn count_after(text: str, key: str) -> u64 {
+    let at = text.find(key) catch { NotFound { .. } => return 0 }
+    let from = at + key.len()
+    let to = from
+    while to < text.len() && text.byte(to) >= '0' && text.byte(to) <= '9' { to += 1 }
+    if to == from { return 0 }
+    std.num.parse_u64(text[from..to].clone()) ?? 0
+}
+
+/// Blood's report with the scratch folder's names replaced by the learner's, and without the
+/// lines that only make sense inside the scratch folder.
+pub fn clean(job: Job, text: str) -> str {
+    let kept: Vec<str> = []
+    // The engine's stack dump after a failed test: skipped up to the next line that is less indented.
+    let skip_from: u64 = std.u64.MAX
+    for line in text.lines() {
+        let t = line.trim()
+        let indent = line.len() - line.trim_start().len()
+        if skip_from != std.u64.MAX {
+            if indent >= skip_from && !t.is_empty() { continue }
+            skip_from = std.u64.MAX
+        }
+        if t == "stack:" {
+            skip_from = indent
+            continue
+        }
+        if t.starts_with("query-v2 ") || t.starts_with("rerun:") || t.starts_with("listed=") || t.starts_with("ok listed=") { continue }
+        if t.starts_with("ok: check") { continue }
+        kept.push(line.replace("${job.name}.blood:", "${job.shown_path}:"))
+    }
+    // Drop trailing blank lines.
+    while kept.len() > 0 && kept[kept.len() - 1].trim().is_empty() { let _ = kept.pop() catch { NotFound { .. } => "" } }
+    std.text.join(kept, "\n")
+}

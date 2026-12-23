@@ -1,0 +1,84 @@
+namespace bloodlings
+
+/// Where the learner is: the exercise they're on and the ones they've finished.
+@derive(Eq, Show)
+pub struct Progress {
+    pub current: str
+    pub done: Vec<str>
+}
+
+pub const STATE_FILE: str = ".bloodlings-state.txt"
+
+priv const STATE_HEADER: str = "# Your progress through Bloodlings. Delete this file to start over."
+
+/// Reads the progress file, or starts at the first exercise.
+pub fn load_progress(course: Course) -> Progress needs { std.sys.Fs } {
+    let text = std.sys.Fs.read_text(STATE_FILE) ?? ""
+    let p = parse_progress(text)
+    // Forget names that aren't in the course any more.
+    p.done.retain { n => course.find(n).is_some() }
+    if course.find(p.current).is_none() {
+        p.current = first_pending(course, p) ?? course.exercises[0].name.clone()
+    }
+    p
+}
+
+pub fn parse_progress(text: str) -> Progress {
+    let current = ""
+    let done: Vec<str> = []
+    for line in text.lines() {
+        let t = line.trim()
+        if t.starts_with("current=") {
+            current = t[8..].trim()
+        } else if t.starts_with("done=") {
+            let name = t[5..].trim()
+            if !name.is_empty() && !done.contains(name) { done.push(move name) }
+        }
+    }
+    Progress { current, done }
+}
+
+pub fn format_progress(p: Progress) -> str {
+    let out = "$STATE_HEADER\ncurrent=${p.current}\n"
+    for name in p.done { out.push("done=$name\n") }
+    out
+}
+
+pub fn save_progress(p: Progress) needs { std.sys.Fs } fails { Trouble } {
+    std.sys.write_text(STATE_FILE, format_progress(p)) catch {
+        std.sys.IoError { .. } => fail Trouble { message: "Can't write `$STATE_FILE`." },
+    }
+}
+
+pub fn Progress.is_done(p: Progress, name: str) -> bool { p.done.contains(name) }
+
+pub fn Progress.mark_done(mut p: Progress, name: str) {
+    if !p.done.contains(name) { p.done.push(name.clone()) }
+}
+
+/// The first exercise in course order that isn't done.
+pub fn first_pending(course: Course, p: Progress) -> Option<str> {
+    for e in course.exercises {
+        if !p.is_done(e.name) { return .Some(e.name.clone()) }
+    }
+    .None
+}
+
+/// The first exercise after `from` that isn't done, wrapping around to the start.
+pub fn next_pending(course: Course, p: Progress, from: str) -> Option<str> {
+    let n = course.exercises.len()
+    let start = course.find(from) ?? 0
+    for step in 1..=n {
+        let e = course.exercises[(start + step) % n].clone()
+        if !p.is_done(e.name) { return .Some(e.name.clone()) }
+    }
+    .None
+}
+
+pub fn done_count(course: Course, p: Progress) -> u64 {
+    let n: u64 = 0
+    for e in course.exercises {
+        if p.is_done(e.name) { n += 1 }
+    }
+    n
+}

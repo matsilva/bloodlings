@@ -1,0 +1,112 @@
+namespace bloodlings
+
+/// One exercise's verification.
+pub struct Verdict {
+    pub ok: bool
+    pub starter: Outcome
+    pub solution: Outcome
+    /// What is wrong, one problem per line. Empty when `ok`.
+    pub problems: Vec<str>
+}
+
+/// The part of a file after the tests marker, or `.None` when it has no marker.
+pub fn locked_tests(code: str) -> Option<str> {
+    let at = code.find(TESTS_MARKER) catch { NotFound { .. } => return .None }
+    .Some(code[at..].clone())
+}
+
+/// Whether `o` is the failure that `expect` asks for: `test`, or the name of one compiler error.
+pub fn fails_as_expected(expect: str, o: Outcome) -> bool {
+    match o {
+        .Passed { .. } => false,
+        .Failed { report } => expect == "test" && !report.contains("No test ran"),
+        .Refused { errors, .. } => expect != "test" && errors.len() == 1 && errors[0] == expect,
+    }
+}
+
+priv fn read_or_empty(path: str) -> str needs { std.sys.Fs } { std.sys.Fs.read_text(path) ?? "" }
+
+priv fn exists(path: str) -> bool needs { std.sys.Fs } { std.sys.Fs.exists(path) ?? false }
+
+/// Checks that each file's tests are locked, that the starting code fails the way its `expect`
+/// says and that the solution passes. `filters` are exercise names or module folders; none means all.
+pub fn cmd_verify(course: Course, filters: Vec<str>, show: bool, p: Paint) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { Trouble } {
+    let picked: Vec<Exercise> = []
+    for e in course.exercises {
+        let wanted = filters.is_empty() || filters.contains(e.name) || filters.contains(e.dir)
+        if wanted { picked.push(e.clone()) }
+    }
+    if picked.is_empty() { fail Trouble { message: "No exercise matches ${std.text.join(filters, " ")}." } }
+
+    // Problems that need no compiler.
+    let statics: Vec<Vec<str>> = []
+    let jobs: Vec<Job> = []
+    let readmes: Vec<str> = []
+    for e in picked {
+        let problems: Vec<str> = []
+        let start = e.path()
+        let solution = e.solution_path()
+        let readme = "exercises/${e.dir}/README.md"
+        if !exists(readme) && !readmes.contains(readme) {
+            problems.push("$readme is missing")
+            readmes.push(readme)
+        }
+        let start_code = read_or_empty(start)
+        let solution_code = read_or_empty(solution)
+        if start_code.is_empty() { problems.push("$start is missing or empty") }
+        if solution_code.is_empty() { problems.push("$solution is missing or empty") }
+        if !start_code.is_empty() && start_code == solution_code { problems.push("the solution is the same as the starting code") }
+        let a = locked_tests(start_code)
+        let b = locked_tests(solution_code)
+        if a.is_none() { problems.push("$start has no tests marker line") }
+        if b.is_none() { problems.push("$solution has no tests marker line") }
+        if a.is_some() && b.is_some() && a != b { problems.push("the tests below the marker differ between the exercise and its solution") }
+        if a is .Some(t) && !t.contains("test \"") { problems.push("$start has no test below the marker") }
+        if !start_code.contains("namespace exercise") { problems.push("$start should be in `namespace exercise`") }
+        statics.push(move problems)
+        let base = ".bloodlings/verify/${e.name}"
+        if exists(start) { jobs.push(prepare(e.name, start, start, "$base/start")?) } else { jobs.push(Job { shown_path: start.clone(), name: e.name.clone(), work: "$base/start" }) }
+        if exists(solution) { jobs.push(prepare(e.name, solution, solution, "$base/solution")?) } else { jobs.push(Job { shown_path: solution.clone(), name: e.name.clone(), work: "$base/solution" }) }
+    }
+
+    say("Verifying ${picked.len()} exercises with ${blood_program()}...\n\n")
+    let outcomes = judge_all(jobs, 8)?
+    let good: u64 = 0
+    for i in 0..picked.len() {
+        let e = picked[i].clone()
+        let starter = outcomes[2 * i].clone()
+        let solution = outcomes[2 * i + 1].clone()
+        let problems = statics[i].clone()
+        if !fails_as_expected(e.expect, starter) {
+            let wanted = if e.expect == "test" { "to compile and fail a test" } else { "to be refused with exactly `${e.expect}`" }
+            problems.push("the starting code should fail $wanted, but it ${starter.summary()}")
+        }
+        if !solution.passed() { problems.push("the solution should pass, but it ${solution.summary()}") }
+        let ok = problems.is_empty()
+        if ok { good += 1 }
+        let mark = if ok { p.green("✓") } else { p.red("✗") }
+        say("$mark ${pad(e.name, 18)} ${pad(e.dir, 22)} starter: ${pad(starter.summary(), 40)} solution: ${solution.summary()}\n")
+        if !ok {
+            for problem in problems { say("    ${p.red("•")} $problem\n") }
+            say(indent(p.dim("starter report:\n${starter.report()}")))
+            if !solution.passed() { say(indent(p.dim("solution report:\n${solution.report()}"))) }
+        } else if show {
+            say(indent(p.dim(starter.report())))
+        }
+    }
+    say("\n")
+    let total = picked.len()
+    if good == total {
+        say(p.green(p.bold("All $total exercises verified: every starter fails as intended and every solution passes.\n")))
+        0
+    } else {
+        say(p.red(p.bold("${total - good} of $total exercises have problems.\n")))
+        1
+    }
+}
+
+priv fn indent(s: str) -> str {
+    let out = ""
+    for line in s.lines() { out.push("      $line\n") }
+    out
+}

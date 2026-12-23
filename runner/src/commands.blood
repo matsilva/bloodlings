@@ -1,0 +1,167 @@
+namespace bloodlings
+
+/// The scratch folder where the learner's copy of an exercise is compiled.
+pub fn work_dir(e: Exercise) -> str { ".bloodlings/build/${e.name}" }
+
+/// Compiles the learner's copy of `e` and runs its tests.
+pub fn run_exercise(e: Exercise) -> Outcome needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { Trouble } {
+    let path = e.path()
+    let job = prepare(e.name, path, path, work_dir(e))?
+    judge(job)?
+}
+
+/// What the learner sees after a run: Blood's report and a verdict.
+pub fn render_outcome(p: Paint, e: Exercise, o: Outcome) -> str {
+    let out = ""
+    let report = o.report()
+    if !report.trim().is_empty() {
+        out.push(report)
+        out.push("\n\n")
+    }
+    match o {
+        .Passed { tests, .. } => {
+            let what = if tests == 1 { "its test passes" } else { "all $tests tests pass" }
+            out.push(p.green(p.bold("✓ ${e.name} is done: it compiles and $what.")))
+            out.push("\n")
+            out.push("Compare with the solution: ${p.cyan(e.solution_path())}\n")
+        }
+        .Refused { errors, .. } => {
+            let names = if errors.is_empty() { "" } else { " (${std.text.join(errors, ", ")})" }
+            out.push(p.red(p.bold("✗ ${e.name} doesn't compile yet$names.")))
+            out.push("\n")
+        }
+        .Failed { .. } => {
+            out.push(p.red(p.bold("✗ ${e.name} compiles, but its tests don't pass yet.")))
+            out.push("\n")
+        }
+    }
+    out
+}
+
+pub fn render_hint(p: Paint, e: Exercise) -> str {
+    "${p.yellow(p.bold("Hint for ${e.name}:"))}\n${e.hint}\n"
+}
+
+/// `bloodlings run [NAME]`: runs one exercise once. Exits 0 when it is done.
+pub fn cmd_run(course: Course, mut prog: Progress, name: Option<str>, p: Paint) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { Trouble } {
+    let e = pick(course, prog, name)?
+    let o = run_exercise(e)?
+    say(render_outcome(p, e, o))
+    if o.passed() {
+        prog.mark_done(e.name)
+        save_progress(prog)?
+        0
+    } else {
+        say("Run ${p.cyan("./bloodlings hint ${e.name}")} for a hint.\n")
+        1
+    }
+}
+
+/// `bloodlings hint [NAME]`
+pub fn cmd_hint(course: Course, prog: Progress, name: Option<str>, p: Paint) -> u8 needs { std.sys.Stdio } fails { Trouble } {
+    let e = pick(course, prog, name)?
+    say(render_hint(p, e))
+    0
+}
+
+/// `bloodlings list`: every exercise and whether it's done.
+pub fn cmd_list(course: Course, prog: Progress, p: Paint) -> u8 needs { std.sys.Stdio } {
+    say(list_text(course, prog, p, .None))
+    let done = done_count(course, prog)
+    say("\n${progress_bar(p, done, course.exercises.len(), 40)}\n")
+    0
+}
+
+/// The table of exercises. `selected` is highlighted.
+pub fn list_text(course: Course, prog: Progress, p: Paint, selected: Option<u64>) -> str {
+    let out = ""
+    let module = ""
+    for i in 0..course.exercises.len() {
+        let e = course.exercises[i].clone()
+        if e.module != module {
+            module = e.module.clone()
+            out.push("\n${p.bold("${e.dir}  $module")}\n")
+        }
+        out.push(list_row(course, prog, p, i, selected == .Some(i)))
+        out.push("\n")
+    }
+    out
+}
+
+pub fn list_row(course: Course, prog: Progress, p: Paint, i: u64, highlight: bool) -> str {
+    let e = course.exercises[i].clone()
+    let mark = if e.name == prog.current { "▶" } else { " " }
+    let status = if prog.is_done(e.name) { p.green("✓ done   ") } else { p.yellow("· pending") }
+    let cursor = if highlight { "›" } else { " " }
+    let line = "$cursor$mark ${pad(e.name, 16)} ${pad(e.path(), 46)}"
+    if highlight { "${p.inverse(line)} $status" } else { "$line $status" }
+}
+
+/// `bloodlings reset NAME`: puts back the starting code with git.
+pub fn cmd_reset(course: Course, name: Option<str>, p: Paint) -> u8 needs { std.sys.Process, std.sys.Stdio } fails { Trouble } {
+    let Some(n) = name else { fail Trouble { message: "Say which exercise to reset: `./bloodlings reset NAME`." } }
+    let i = course.find(n) ?? { fail Trouble { message: "There is no exercise called `$n`. `./bloodlings list` shows them all." } }
+    let e = course.exercises[i].clone()
+    reset_file(e)?
+    say("${p.green("✓")} ${e.path()} is back to its starting code.\n")
+    0
+}
+
+pub fn reset_file(e: Exercise) needs { std.sys.Process } fails { Trouble } {
+    let path = e.path()
+    let out = std.sys.Process.run_status(std.sys.Command {
+        program: "git",
+        args: ["checkout", "HEAD", "--", path.clone()],
+        cwd: ".",
+        stdout: .Capture,
+        stderr: .MergeStdout,
+        timeout_ns: 30_000_000_000,
+    }) catch {
+        std.sys.IoError { .. } => fail Trouble { message: "Resetting needs git, and git couldn't be run." },
+    }
+    if !(out.status is .Code(0)) {
+        fail Trouble { message: "git couldn't reset `$path`:\n${out.stdout}${out.stderr}" }
+    }
+}
+
+/// `bloodlings check`: runs every exercise and records which ones are done.
+pub fn cmd_check(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { Trouble } {
+    say("Checking all ${course.exercises.len()} exercises...\n")
+    let passed = check_all(course, mut prog)?
+    for e in course.exercises {
+        let mark = if prog.is_done(e.name) { p.green("✓") } else { p.red("✗") }
+        say("$mark ${e.path()}\n")
+    }
+    say("\n${progress_bar(p, passed, course.exercises.len(), 40)}\n")
+    if passed == course.exercises.len() { 0 } else { 1 }
+}
+
+/// Runs every exercise, makes `done` hold exactly the ones that pass and returns how many do.
+pub fn check_all(course: Course, mut prog: Progress) -> u64 needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { Trouble } {
+    let jobs: Vec<Job> = []
+    for e in course.exercises {
+        let path = e.path()
+        jobs.push(prepare(e.name, path, path, work_dir(e))?)
+    }
+    let outcomes = judge_all(jobs, 8)?
+    prog.done.clear()
+    let passed: u64 = 0
+    for i in 0..course.exercises.len() {
+        if outcomes[i].passed() {
+            prog.mark_done(course.exercises[i].name)
+            passed += 1
+        }
+    }
+    if prog.is_done(prog.current) {
+        prog.current = first_pending(course, prog) ?? prog.current.clone()
+    }
+    save_progress(prog)?
+    passed
+}
+
+/// The exercise called `name`, or the current one.
+pub fn pick(course: Course, prog: Progress, name: Option<str>) -> Exercise fails { Trouble } {
+    let wanted = name ?? prog.current.clone()
+    let i = course.find(wanted) ?? { fail Trouble { message: "There is no exercise called `$wanted`. `./bloodlings list` shows them all." } }
+    course.exercises[i].clone()
+}

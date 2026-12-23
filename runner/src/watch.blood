@@ -1,0 +1,244 @@
+namespace bloodlings
+
+/// How often watch mode looks for a saved change, in nanoseconds.
+priv const POLL_NS: u64 = 250_000_000
+
+/// The modification time of `path`, or 0 when it can't be read.
+priv fn modified(path: str) -> i64 needs { std.sys.Fs } {
+    let st = try std.sys.Fs.stat(path)
+    if st is .Ok(s) { s.modified.ns } else { 0 }
+}
+
+/// Writes in raw mode, where a new line needs a carriage return too.
+priv fn emit(s: str) needs { std.sys.Stdio } {
+    say(s.replace("\n", "\r\n"))
+}
+
+priv fn clear_screen() needs { std.sys.Stdio } {
+    say("$ESC[H$ESC[2J$ESC[3J")
+}
+
+/// `bloodlings` with no command: runs the current exercise every time it is saved.
+pub fn watch(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std.sys.Host } fails { Trouble } {
+    let stdin: std.os.Fd = std.os.from_raw(0i32)
+    defer { let _ = std.os.into_raw(move stdin) }
+    let saved = std.sys.Tty.raw_mode(stdin) catch {
+        std.sys.IoError { .. } => fail Trouble { message: "Watch mode needs a terminal. Use `./bloodlings run` to run the current exercise once." },
+    }
+    defer {
+        let _ = try std.sys.Tty.restore(stdin, saved)
+        say("$ESC[?25h\n")
+    }
+    try {
+        let poller = std.sys.Poll.open()?
+        std.sys.Poll.register(mut poller, 0i32, std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable))?
+        let events: Vec<std.sys.PollEvent> = []
+        let buf = std.bytes.Bytes.with_capacity(64)
+        let show_hint = false
+        let note = ""
+        let e = pick(course, prog, .None)?
+        let o = judge_current(e, mut prog)?
+        let seen = modified(e.path())
+        let running = true
+        let dirty = true
+        let cols = width_of(stdin)
+        while running {
+            // Draw only when something changed, so the screen doesn't flicker.
+            let now_cols = width_of(stdin)
+            if now_cols != cols {
+                cols = now_cols
+                dirty = true
+            }
+            if dirty {
+                clear_screen()
+                emit(frame(course, prog, e, o, show_hint, note, p, cols))
+                note = ""
+                dirty = false
+            }
+            let k = read_key(mut poller, mut events, mut buf, .Some(POLL_NS))?
+            if k != Key.Nothing { dirty = true }
+            match k {
+                .Nothing => {
+                    let now = modified(e.path())
+                    if now == seen { continue }
+                    seen = now
+                    o = judge_current(e, mut prog)?
+                    dirty = true
+                }
+                .Char(c) => {
+                    if c == 'q' {
+                        running = false
+                    } else if c == 'h' {
+                        show_hint = !show_hint
+                    } else if c == 'r' {
+                        o = judge_current(e, mut prog)?
+                    } else if c == 'n' {
+                        if !prog.is_done(e.name) {
+                            note = "Finish this exercise first: save it once it compiles and its tests pass. Press h for a hint."
+                        } else if next_pending(course, prog, e.name) is .Some(next) {
+                            prog.current = next.clone()
+                            save_progress(prog)?
+                            e = pick(course, prog, .None)?
+                            show_hint = false
+                            o = judge_current(e, mut prog)?
+                            seen = modified(e.path())
+                        } else {
+                            clear_screen()
+                            emit(finale(course, prog, p))
+                            let _ = read_key(mut poller, mut events, mut buf, .None)?
+                        }
+                    } else if c == 'l' {
+                        if list_view(course, prog, p, stdin, mut poller, mut events, mut buf)? is .Some(chosen) {
+                            prog.current = chosen.clone()
+                            save_progress(prog)?
+                            e = pick(course, prog, .None)?
+                            show_hint = false
+                            o = judge_current(e, mut prog)?
+                            seen = modified(e.path())
+                        }
+                    } else if c == 'c' {
+                        clear_screen()
+                        emit("Checking all ${course.exercises.len()} exercises...\n")
+                        let passed = check_all(course, mut prog)?
+                        e = pick(course, prog, .None)?
+                        o = judge_current(e, mut prog)?
+                        seen = modified(e.path())
+                        note = "Checked every exercise: $passed of ${course.exercises.len()} pass."
+                    } else if c == 'x' {
+                        emit("\n${p.yellow("Reset ${e.path()} to its starting code? Your changes will be lost. (y/N)")}")
+                        let answer = read_key(mut poller, mut events, mut buf, .None)?
+                        if answer == Key.Char('y') {
+                            reset_file(e)?
+                            o = judge_current(e, mut prog)?
+                            seen = modified(e.path())
+                            note = "${e.path()} is back to its starting code."
+                        }
+                    }
+                }
+                .Quit => running = false,
+                .Escape => {}
+                .Up => {}
+                .Down => {}
+                .Enter => {}
+            }
+        }
+        std.sys.Poll.close(mut poller)?
+        clear_screen()
+        emit("See you soon. Run ${p.cyan("./bloodlings")} to continue where you left off.\n")
+        0
+    } catch {
+        std.sys.IoError { kind, path } => fail Trouble { message: "Watch mode stopped: ${std.text.show(kind)} $path" },
+        Trouble { message } => fail Trouble { message },
+    }
+}
+
+/// Runs the current exercise and records it as done when it passes.
+priv fn judge_current(e: Exercise, mut prog: Progress) -> Outcome needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { Trouble } {
+    let o = run_exercise(e)?
+    if o.passed() && !prog.is_done(e.name) {
+        prog.mark_done(e.name)
+        save_progress(prog)?
+    }
+    o
+}
+
+priv fn width_of(fd: std.os.Fd) -> u64 needs { std.sys.Tty } {
+    let size = try std.sys.Tty.winsize(fd)
+    if size is .Ok(w) && w.cols > 0 { w.cols.to_u64() } else { 80 }
+}
+
+priv fn rows_of(fd: std.os.Fd) -> u64 needs { std.sys.Tty } {
+    let size = try std.sys.Tty.winsize(fd)
+    if size is .Ok(w) && w.rows > 0 { w.rows.to_u64() } else { 24 }
+}
+
+/// One screen of watch mode.
+pub fn frame(course: Course, prog: Progress, e: Exercise, o: Outcome, show_hint: bool, note: str, p: Paint, cols: u64) -> str {
+    let out = render_outcome(p, e, o)
+    if o.passed() {
+        if next_pending(course, prog, e.name).is_some() {
+            out.push("When you're done experimenting, press ${p.bold("n")} for the next exercise.\n")
+        } else {
+            out.push(p.green(p.bold("That was the last one! Press n to finish.\n")))
+        }
+    }
+    if show_hint {
+        out.push("\n")
+        out.push(render_hint(p, e))
+    }
+    if !note.is_empty() {
+        out.push("\n${p.yellow(note)}\n")
+    }
+    let total = course.exercises.len()
+    let bar_width = if cols > 40 { std.num.min(cols - 34, 60) } else { 10 }
+    out.push("\n${progress_bar(p, done_count(course, prog), total, bar_width)}\n")
+    out.push("Current exercise: ${p.bold(e.path())}\n")
+    let keys: Vec<str> = [
+        "${p.bold("h")}:hint",
+        "${p.bold("l")}:list",
+        "${p.bold("c")}:check all",
+        "${p.bold("x")}:reset",
+        "${p.bold("q")}:quit",
+    ]
+    let line = if o.passed() { "${p.bold("n")}:next / " } else { "" }
+    line.push(std.text.join(keys, " / "))
+    out.push(line)
+    out.push(" ? ")
+    out
+}
+
+/// The screen after the last exercise.
+pub fn finale(course: Course, prog: Progress, p: Paint) -> str {
+    let out = "\n"
+    out.push(p.red(p.bold("  ▄▄▄▄  ▄     ▄▄▄▄  ▄▄▄▄  ▄▄▄   ▄     ▄  ▄   ▄  ▄▄▄▄  ▄▄▄▄\n")))
+    out.push(p.red(p.bold("  █▄▄▀  █     █  █  █  █  █  █  █     █  █▀▄ █  █ ▄▄  ▀▄▄ \n")))
+    out.push(p.red(p.bold("  █▄▄▀  █▄▄▄  █▄▄█  █▄▄█  █▄▄▀  █▄▄▄  █  █  ▀█  █▄▄█  ▄▄▄▀\n")))
+    out.push("\n")
+    out.push(p.bold("You finished all ${done_count(course, prog)} exercises. You can write Blood now.\n\n"))
+    out.push("Where to go next:\n")
+    out.push("  • Read Blood's guides:   blood guide list\n")
+    out.push("  • Start a project:       blood new my_app && cd my_app && blood test\n")
+    out.push("  • Explore the examples:  https://github.com/anomalyco/blood/tree/main/examples\n")
+    out.push("  • Keep learning online:  https://bloodletter.vibes.dev/\n\n")
+    out.push("Press any key to go back.")
+    out
+}
+
+/// The list of exercises. Returns the one the learner chose to continue at.
+priv fn list_view(course: Course, prog: Progress, p: Paint, stdin: std.os.Fd, mut poller: std.sys.Poller, mut events: Vec<std.sys.PollEvent>, mut buf: std.bytes.Bytes) -> Option<str> needs { std.sys.Poll, std.sys.Stdio, std.sys.Tty } fails { std.sys.IoError } {
+    let n = course.exercises.len()
+    let selected = course.find(prog.current) ?? 0
+    loop {
+        let rows = rows_of(stdin)
+        let visible = if rows > 6 { rows - 5 } else { 1 }
+        // Keep the selected row in the middle of the window when it can be.
+        let top = if selected < visible / 2 { 0 } else { selected - visible / 2 }
+        if top + visible > n { top = if n > visible { n - visible } else { 0 } }
+        clear_screen()
+        let out = p.bold("Exercises   ${done_count(course, prog)}/$n done\n")
+        out.push(p.dim("${pad("", 3)}${pad("name", 16)} ${pad("file", 46)} status\n"))
+        let end = std.num.min(top + visible, n)
+        for i in top..end {
+            out.push(list_row(course, prog, p, i, i == selected))
+            out.push("\n")
+        }
+        out.push("\n${p.bold("↑/↓")} or ${p.bold("j/k")}:move / ${p.bold("Enter")}:continue at this exercise / ${p.bold("q")}:back ")
+        emit(out)
+        let k = read_key(mut poller, mut events, mut buf, .None)?
+        match k {
+            .Up => if selected > 0 { selected -= 1 },
+            .Down => if selected + 1 < n { selected += 1 },
+            .Enter => return .Some(course.exercises[selected].name.clone()),
+            .Escape => return .None,
+            .Quit => return .None,
+            .Nothing => {}
+            .Char(c) => {
+                if c == 'k' && selected > 0 { selected -= 1 }
+                else if c == 'j' && selected + 1 < n { selected += 1 }
+                else if c == 'g' { selected = 0 }
+                else if c == 'q' { return .None }
+                else if c == 'c' { return .Some(course.exercises[selected].name.clone()) }
+            }
+        }
+    }
+}

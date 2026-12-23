@@ -1,0 +1,54 @@
+#!/bin/sh
+# Bloodlings launcher: builds the runner (written in Blood) the first time, or after it changes,
+# then runs it from the course folder. Usage: ./bloodlings [COMMAND] -- see ./bloodlings help
+set -eu
+
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+bin="$root/.bloodlings/bin/bloodlings"
+blood_version="0.0.19"
+
+# Find Blood: BLOODLINGS_BLOOD, the PATH, or the installer's default place.
+if [ -n "${BLOODLINGS_BLOOD:-}" ]; then
+  blood="$BLOODLINGS_BLOOD"
+elif command -v blood >/dev/null 2>&1; then
+  blood=$(command -v blood)
+elif [ -x "$HOME/.blood/bin/blood" ]; then
+  blood="$HOME/.blood/bin/blood"
+  PATH="$HOME/.blood/bin:$PATH"
+  export PATH
+else
+  cat >&2 <<EOF
+Bloodlings needs the Blood compiler ($blood_version or newer), and it isn't installed.
+
+Install it with:
+  curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh &&
+    sh install.sh --version $blood_version
+  export PATH="\$HOME/.blood/bin:\$PATH"
+
+Then run ./bloodlings again.
+EOF
+  exit 1
+fi
+BLOODLINGS_BLOOD="$blood"
+export BLOODLINGS_BLOOD
+
+# Rebuild when the runner is missing or its sources changed since it was built.
+sum=$(cat "$root/runner/package.blood" "$root"/runner/src/*.blood | cksum)
+stale=0
+if [ ! -x "$bin" ] || [ ! -f "$bin.sum" ] || [ "$(cat "$bin.sum")" != "$sum" ]; then
+  stale=1
+fi
+if [ "$stale" = 1 ]; then
+  echo "Building the Bloodlings runner (first run only, takes a few seconds)..." >&2
+  mkdir -p "$root/.bloodlings/bin"
+  if ! log=$(cd "$root/runner" && "$blood" build -o "$bin.tmp" 2>&1); then
+    printf '%s\n' "$log" >&2
+    echo "Building the runner failed. Check that Blood $blood_version is installed (blood --version) and that clang is available." >&2
+    exit 1
+  fi
+  mv -f "$bin.tmp" "$bin"
+  printf '%s\n' "$sum" > "$bin.sum"
+fi
+
+cd "$root"
+exec "$bin" "$@"

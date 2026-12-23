@@ -1,0 +1,187 @@
+namespace bloodlings
+
+/// Something went wrong that the learner can act on. `message` is shown as it is.
+@derive(Eq, Show)
+pub struct Trouble { pub message: str }
+
+/// One exercise: a file the learner fixes, its solution, a hint and how the starting code must fail.
+@derive(Eq, Show)
+pub struct Exercise {
+    /// Unique across the course, such as `functions1`. Also the file name without `.blood`.
+    pub name: str
+    /// The module folder under `exercises/` and `solutions/`, such as `01_functions`.
+    pub dir: str
+    /// The module's title, such as `Functions`.
+    pub module: str
+    /// `test` when the starting code compiles but a test fails, or the name of the one compiler
+    /// error it must be refused with, such as `type_mismatch`.
+    pub expect: str
+    pub hint: str
+}
+
+pub fn Exercise.path(e: Exercise) -> str { "exercises/${e.dir}/${e.name}.blood" }
+
+pub fn Exercise.solution_path(e: Exercise) -> str { "solutions/${e.dir}/${e.name}.blood" }
+
+/// Every exercise, in the order the course teaches them.
+@derive(Eq, Show)
+pub struct Course {
+    pub exercises: Vec<Exercise>
+}
+
+/// The index of the exercise called `name`, or of the one whose path is `name`.
+pub fn Course.find(c: Course, name: str) -> Option<u64> {
+    let wanted = name.trim()
+    for i in 0..c.exercises.len() {
+        let e = c.exercises[i].clone()
+        if e.name == wanted || e.path() == wanted || "./${e.path()}" == wanted { return .Some(i) }
+    }
+    .None
+}
+
+/// The line that separates the learner's code from the tests they shouldn't change.
+/// Verification checks that everything after it is the same in the exercise and its solution.
+pub const TESTS_MARKER: str = "// ---- Tests: don't change anything below this line. ----"
+
+/// Reads every `exercises/*/info.toml`, in the order of the folder names.
+pub fn load_course(root: str) -> Course needs { std.sys.Fs } fails { Trouble } {
+    let base = "$root/exercises"
+    let entries = std.sys.Fs.list(base) catch {
+        std.sys.IoError { .. } => fail Trouble { message: "Can't read `$base`. Run Bloodlings from the folder of the course." },
+    }
+    let dirs: Vec<str> = []
+    for entry in entries {
+        if entry.kind is .Dir { dirs.push(entry.name.clone()) }
+    }
+    dirs.sort()
+    let all: Vec<Exercise> = []
+    for dir in dirs {
+        let path = "$base/$dir/info.toml"
+        let exists = std.sys.Fs.exists(path) ?? false
+        if !exists { continue }
+        let text = std.sys.Fs.read_text(path) catch {
+            std.sys.IoError { .. } => fail Trouble { message: "Can't read `$path`." },
+            std.Malformed { .. } => fail Trouble { message: "`$path` isn't UTF-8 text." },
+        }
+        let found = parse_info(dir, text)?
+        all.append_move(move found)
+    }
+    if all.is_empty() { fail Trouble { message: "No exercises were found under `$base`." } }
+    for i in 0..all.len() {
+        for j in (i + 1)..all.len() {
+            if all[i].name == all[j].name {
+                fail Trouble { message: "Two exercises are called `${all[i].name}`: in `${all[i].dir}` and `${all[j].dir}`." }
+            }
+        }
+    }
+    Course { exercises: move all }
+}
+
+/// Reads one module's `info.toml`. It is a small part of TOML:
+///
+/// ```toml
+/// title = "Functions"
+///
+/// [[exercises]]
+/// name = "functions1"
+/// expect = "type_mismatch"
+/// hint = '''
+/// Text that may span lines.
+/// '''
+/// ```
+pub fn parse_info(dir: str, text: str) -> Vec<Exercise> fails { Trouble } {
+    let where_ = "exercises/$dir/info.toml"
+    let lines = text.lines()
+    let title = ""
+    let found: Vec<Exercise> = []
+    let open = false
+    let name = ""
+    let expect = ""
+    let hint = ""
+    let i: u64 = 0
+    while i < lines.len() {
+        let line = lines[i].trim()
+        let at = i + 1
+        i += 1
+        if line.is_empty() || line.starts_with("#") { continue }
+        if line == "[[exercises]]" {
+            if open { found.push(finish(where_, dir, title, name, expect, hint)?) }
+            open = true
+            name = ""
+            expect = ""
+            hint = ""
+            continue
+        }
+        let eq = line.find("=") catch {
+            NotFound { .. } => fail Trouble { message: "$where_:$at: expected `key = value`." },
+        }
+        let key = line[..eq].trim()
+        let value = line[eq + 1..].trim()
+        let text_value = ""
+        if value.starts_with("'''") {
+            let rest = value[3..].clone()
+            if rest.contains("'''") {
+                let close = rest.find("'''") ?? 0
+                text_value = rest[..close].clone()
+            } else {
+                // A multi-line literal string. A newline right after the opening quotes is dropped.
+                let parts: Vec<str> = []
+                if !rest.trim().is_empty() { parts.push(rest.clone()) }
+                let closed = false
+                while i < lines.len() {
+                    let raw = lines[i].clone()
+                    i += 1
+                    if raw.contains("'''") {
+                        let close = raw.find("'''") ?? 0
+                        let before = raw[..close].clone()
+                        if !before.trim().is_empty() { parts.push(move before) }
+                        closed = true
+                        break
+                    }
+                    parts.push(move raw)
+                }
+                if !closed { fail Trouble { message: "$where_:$at: a ''' string is never closed." } }
+                text_value = std.text.join(parts, "\n")
+            }
+        } else if value.len() >= 2 && (value.starts_with("\"") && value.ends_with("\"") || value.starts_with("'") && value.ends_with("'")) {
+            text_value = value[1..value.len() - 1].clone()
+        } else {
+            fail Trouble { message: "$where_:$at: the value of `$key` must be quoted." }
+        }
+        if key == "title" && !open {
+            title = move text_value
+        } else if key == "name" && open {
+            name = move text_value
+        } else if key == "expect" && open {
+            expect = move text_value
+        } else if key == "hint" && open {
+            hint = move text_value
+        } else {
+            fail Trouble { message: "$where_:$at: unexpected key `$key`." }
+        }
+    }
+    if open { found.push(finish(where_, dir, title, name, expect, hint)?) }
+    if found.is_empty() { fail Trouble { message: "$where_ lists no exercises." } }
+    found
+}
+
+priv fn finish(where_: str, dir: str, title: str, name: str, expect: str, hint: str) -> Exercise fails { Trouble } {
+    if title.is_empty() { fail Trouble { message: "$where_: `title` must come before the first exercise." } }
+    if name.is_empty() { fail Trouble { message: "$where_: an exercise has no `name`." } }
+    if !is_name(name) { fail Trouble { message: "$where_: `$name` must be lowercase letters, digits and `_`." } }
+    if expect.is_empty() { fail Trouble { message: "$where_: `$name` has no `expect`." } }
+    if !is_name(expect) { fail Trouble { message: "$where_: `$name` expects `$expect`, which isn't `test` or an error name." } }
+    if hint.trim().is_empty() { fail Trouble { message: "$where_: `$name` has no `hint`." } }
+    Exercise { name: name.clone(), dir: dir.clone(), module: title.clone(), expect: expect.clone(), hint: hint.trim() }
+}
+
+/// Lowercase ASCII letters, digits and `_`, starting with a letter.
+pub fn is_name(s: str) -> bool {
+    if s.is_empty() { return false }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        let ok = (c >= 'a' && c <= 'z') || c == '_' || (i > 0 && c >= '0' && c <= '9')
+        if !ok { return false }
+    }
+    true
+}

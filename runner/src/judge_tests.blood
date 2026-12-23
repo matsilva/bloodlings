@@ -1,0 +1,46 @@
+namespace bloodlings
+
+test "error_names reads one-line and multi-line reports" {
+    let text = "[check] rejected typed_hole: $$h0 : u64\n  borrow tax : u64 (exercise.total) at quiz1.blood:4:5 (expr 0)\n --> quiz1.blood:4:5\n[check] rejected type_mismatch: expected (exercise.f) at quiz1.blood:9:1\n"
+    assert error_names("quiz1", text) == ["typed_hole", "type_mismatch"]
+}
+
+test "error_names ignores reports about other files" {
+    let text = "[check] rejected type_mismatch: at other.blood:1:1\n"
+    assert error_names("quiz1", text) == []
+}
+
+test "count_after reads Blood's summary" {
+    let text = "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0"
+    assert count_after(text, "passed=") == 3
+    assert count_after(text, "failed=") == 0
+    assert count_after(text, "nothing=") == 0
+}
+
+test "clean renames the scratch file and drops the stack dump" {
+    let job = Job { shown_path: "exercises/01_functions/functions1.blood", name: "functions1", work: "w" }
+    let text = "query-v2 test scope=workspace\nexercise.t (depth 0, Direct) vm\n  fail cases=1: assertion_failed: 61 != 60\n  rerun: blood test 't'\n  stack:\n  exercise:exercise.t\n    idx = 0\nlisted=0 picked=1\n --> functions1.blood:4:5\n"
+    assert clean(job, text) == "exercise.t (depth 0, Direct) vm\n  fail cases=1: assertion_failed: 61 != 60\n --> exercises/01_functions/functions1.blood:4:5"
+}
+
+test "fails_as_expected matches the kind of failure" {
+    let refused = Outcome.Refused { errors: ["use_after_move"], report: "" }
+    assert fails_as_expected("use_after_move", refused)
+    assert !fails_as_expected("test", refused)
+    let two = Outcome.Refused { errors: ["use_after_move", "type_mismatch"], report: "" }
+    assert !fails_as_expected("use_after_move", two)
+    let failed = Outcome.Failed { report: "assertion_failed" }
+    assert fails_as_expected("test", failed)
+    assert !fails_as_expected("test", Outcome.Failed { report: "No test ran." })
+    assert !fails_as_expected("test", Outcome.Passed { tests: 1, report: "" })
+}
+
+test "key_of understands letters, arrows and control keys" {
+    assert key_of(b"n") == Key.Char('n')
+    assert key_of(b"N") == Key.Char('n')
+    assert key_of([27, '[', 'A']) == Key.Up
+    assert key_of([27, '[', 'B']) == Key.Down
+    assert key_of([27]) == Key.Escape
+    assert key_of([3]) == Key.Quit
+    assert key_of(b"\r") == Key.Enter
+}
