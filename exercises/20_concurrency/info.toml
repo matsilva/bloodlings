@@ -1,0 +1,36 @@
+title = "Concurrency"
+
+[[exercises]]
+name = "concurrency1"
+expect = "service_wiring"
+hint = '''
+`all` needs the `std.tasks.Tasks` service. A function that uses it must say so with
+`needs { std.tasks.Tasks }` in its signature, just like any other service.
+Look at the `breakfast` signature: it is the place to add it.
+'''
+
+[[exercises]]
+name = "concurrency2"
+expect = "test"
+hint = '''
+The closure you pass to `par_map` decides what happens to each item. Read the test:
+each width must end up halved, not doubled. Which operator halves a number?
+'''
+
+[[exercises]]
+name = "concurrency3"
+expect = "linear_not_consumed"
+hint = '''
+A forked task must be waited for before the scope ends. Look for
+`std.tasks.Task.join_ok(move task)`: it gives back the task's result, which you
+can add to `extra`.
+'''
+
+[[exercises]]
+name = "concurrency4"
+expect = "test"
+hint = '''
+Replace `all { ... }` with `race { ... }`. The blocks inside can stay as they are:
+`race` returns the value of whichever block finishes first, so you no longer need
+to unpack a pair.
+'''

@@ -1,0 +1,32 @@
+// services4.blood
+//
+// A layer can take parameters, like a function. `At(15)` builds a clock that says 15.
+//
+// The `At` layer ignores its parameter `h` and always says 9. Make `hour` return `h`.
+
+namespace exercise
+
+pub service Clock { fn hour() -> u64 }
+
+/// A clock stuck at hour `h`.
+pub layer At(h: u64): Clock {
+    fn hour() -> u64 { h }
+}
+
+/// True from 9 until 17.
+pub fn is_open() -> bool needs { Clock } {
+    Clock.hour() >= 9 && Clock.hour() < 17
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "the shop opens at nine" {
+    provide { At(8) } { assert !is_open() }
+    provide { At(9) } { assert is_open() }
+}
+
+test "the shop closes at five" {
+    provide { At(16) } { assert is_open() }
+    provide { At(17) } { assert !is_open() }
+    provide { At(22) } { assert !is_open() }
+}

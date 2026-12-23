@@ -1,0 +1,25 @@
+// testing4.blood
+//
+// A refined type adds a rule to a type: `type Volume = u64 where self <= 11` is a `u64` that
+// is never above 11. A plain `u64` is not a `Volume`, so the compiler won't let you mix them.
+//
+// `Volume.check(x)` returns `.Some(volume)` if the rule holds, or `.None` if not.
+// `set_volume` should return `wanted` when it is allowed, and `current` when it is too loud.
+
+namespace exercise
+
+pub type Volume = u64 where self <= 11
+
+/// The new volume, or the current one when `wanted` is too loud.
+pub fn set_volume(current: Volume, wanted: u64) -> Volume {
+    Volume.check(wanted) ?? current
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a loud wish is ignored" {
+    assert set_volume(5, 7) == 7
+    assert set_volume(5, 11) == 11
+    assert set_volume(5, 12) == 5
+    assert set_volume(0, 400) == 0
+}

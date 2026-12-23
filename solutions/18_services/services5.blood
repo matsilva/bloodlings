@@ -1,0 +1,37 @@
+// services5.blood
+//
+// Blood's own services, like the file system `std.sys.Fs`, work the same way. In a test
+// you can provide a stand-in: `std.sys.Fs.Empty` is a file system with no files at all.
+//
+// `page_size` looks for `page_size.txt` and answers 25 when it can't use it. `size_from`
+// turns the file's text into a number. Files usually end with a newline, so it must trim
+// the text first, and its fallback must be 25. Fix `size_from`.
+
+namespace exercise
+
+/// Reads a size from the text of a file, or 25 if it isn't a number.
+pub fn size_from(text: str) -> u64 {
+    std.num.parse_u64(text.trim()) ?? 25
+}
+
+/// How many rows go on one page.
+pub fn page_size() -> u64 needs { std.sys.Fs } {
+    let text = std.sys.Fs.read_text("page_size.txt") ?? ""
+    size_from(text)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a number with a newline" {
+    assert size_from("50\n") == 50
+    assert size_from("  8 ") == 8
+}
+
+test "nonsense means 25" {
+    assert size_from("lots") == 25
+    assert size_from("") == 25
+}
+
+test "with no files, the page size is 25" {
+    provide { std.sys.Fs.Empty } { assert page_size() == 25 }
+}

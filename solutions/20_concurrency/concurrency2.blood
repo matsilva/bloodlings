@@ -1,0 +1,27 @@
+// concurrency2.blood
+//
+// `std.tasks.par_map(items, { x => work(x) })` calls a function on every item of a
+// list, in parallel, and returns the results in the same order as the items.
+//
+// `thumbnails` should make every picture half as wide, but its closure doubles
+// the width instead. Fix the closure.
+
+namespace exercise
+
+/// The width of each thumbnail: half of each picture's width, in the same order.
+pub fn thumbnails(sizes: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks } {
+    std.tasks.par_map(sizes, { x => x / 2 })
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "halves every width and keeps the order" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let widths = thumbnails([1920, 640, 7])
+        assert widths.len() == 3
+        assert widths[0] == 960
+        assert widths[1] == 320
+        assert widths[2] == 3
+        assert thumbnails([]).is_empty()
+    }
+}

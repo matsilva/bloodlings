@@ -1,0 +1,31 @@
+// testing3.blood
+//
+// `ensures { r => ... }` is a promise about the result `r`. Blood checks it every time the
+// function returns, and a broken promise fails the test.
+//
+// `percent` promises never to return more than 100. But when `part` is bigger than `whole`,
+// it does. Clamp the answer to 100. If `whole` is 0, the answer is 0.
+
+namespace exercise
+
+/// What percent `part` is of `whole`, from 0 to 100.
+pub fn percent(part: u64, whole: u64) -> u64 ensures { r => r <= 100 } {
+    part * 100 / whole
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "normal fractions" {
+    assert percent(1, 4) == 25
+    assert percent(3, 3) == 100
+    assert percent(0, 5) == 0
+}
+
+test "more than the whole is 100" {
+    assert percent(7, 5) == 100
+}
+
+test "an empty whole is 0" {
+    assert percent(0, 0) == 0
+    assert percent(3, 0) == 0
+}

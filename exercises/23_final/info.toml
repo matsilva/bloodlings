@@ -1,0 +1,19 @@
+title = "Final project"
+
+[[exercises]]
+name = "final1"
+expect = "typed_hole"
+hint = '''
+Start with the report: it says the hole expects a `u64` and lists `txs`. Make a running
+total, loop over the positions of `txs` with `for i in 0..txs.len()`, and `match` on each
+transaction. The failure is raised with `fail Overdrawn { ... }`.
+'''
+
+[[exercises]]
+name = "final2"
+expect = "typed_hole"
+hint = '''
+Two holes, two small jobs. The layer's `fee` is the shortest one: what does a flat fee
+charge? For `settle`, reuse the plan from part 1, but a withdrawal now costs
+`n + Rates.fee(n)`. Check that whole cost against the total.
+'''

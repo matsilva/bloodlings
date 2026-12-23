@@ -1,0 +1,32 @@
+// stdlib1.blood
+//
+// Turning text into a number can go wrong in two ways: the text isn't a number
+// (`std.Malformed`) or the number is too big for the type (`std.Overflow`).
+// `std.num.parse_u64` can fail with both, and a function that passes failures on
+// with `?` has to list every one of them in `fails { ... }`.
+//
+// `parse_qty` lists only one. Read the report, then fix the signature.
+
+namespace exercise
+
+/// The quantity written in `s`, such as "12".
+pub fn parse_qty(s: str) -> u64 fails { std.Malformed, std.Overflow } {
+    std.num.parse_u64(s)?
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "reads a quantity" {
+    assert parse_qty("12")? == 12
+    assert parse_qty("0")? == 0
+}
+
+test "refuses text that isn't a number" {
+    let word: Option<u64> = try parse_qty("many")
+    assert word.is_none()
+}
+
+test "refuses a number that is too big" {
+    let huge: Option<u64> = try parse_qty("99999999999999999999999")
+    assert huge.is_none()
+}

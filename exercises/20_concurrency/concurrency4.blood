@@ -1,0 +1,28 @@
+// concurrency4.blood
+//
+// `race { a, b }` starts several tasks, takes the first answer and cancels the
+// others. It is the tool for asking two servers the same question. Each task here
+// only waits a while with `std.tasks.sleep`, then answers. (Under
+// `Tasks.Deterministic` time is simulated, so the test doesn't really wait.)
+//
+// `fastest` must return the answer of the server that replies first. Right now it
+// uses `all`, which waits for both and hands back the slow one. Use `race`.
+
+namespace exercise
+
+/// The answer of the server that replies first.
+pub fn fastest() -> str needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {
+    let (primary, _replica) = all {
+        { std.tasks.sleep(std.time.millis(40))?; "primary" },
+        { std.tasks.sleep(std.time.millis(10))?; "replica" },
+    }
+    primary
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "the faster server wins" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert fastest()? == "replica"
+    }
+}

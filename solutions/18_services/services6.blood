@@ -1,0 +1,37 @@
+// services6.blood
+//
+// A layer can need other services. `Greeter.Timed` says "Good morning" before noon and
+// "Good afternoon" after, so it needs a `Clock`. A test provides both layers in one block.
+//
+// `Greeter.Timed` always says "Good morning". Make it ask the clock.
+
+namespace exercise
+
+pub service Clock { fn hour() -> u64 }
+
+pub service Greeter { fn greet(name: str) -> str }
+
+/// Greets by the time of day.
+pub layer Greeter.Timed: Greeter needs { Clock } {
+    fn greet(name: str) -> str {
+        if Clock.hour() < 12 { "Good morning $name" } else { "Good afternoon $name" }
+    }
+}
+
+/// Welcomes a visitor.
+pub fn welcome(name: str) -> str needs { Greeter } {
+    Greeter.greet(name)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+layer At(h: u64): Clock { fn hour() -> u64 { h } }
+
+test "morning" {
+    provide { At(9), Greeter.Timed } { assert welcome("Ada") == "Good morning Ada" }
+}
+
+test "afternoon" {
+    provide { At(15), Greeter.Timed } { assert welcome("Ada") == "Good afternoon Ada" }
+    provide { At(12), Greeter.Timed } { assert welcome("Grace") == "Good afternoon Grace" }
+}

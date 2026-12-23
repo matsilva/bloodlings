@@ -1,0 +1,33 @@
+// stdlib6.blood
+//
+// A length of time has its own type, `std.time.Duration`. You make one with a
+// function that names the unit: `std.time.millis(500)`, `std.time.seconds(2)`.
+// Durations compare with `<` and `>` whatever unit they were made with.
+//
+// A page is slow when it takes longer than 2 seconds to load. `is_slow` compares
+// against 200 milliseconds, which is far too strict. Write the limit as 2 seconds.
+
+namespace exercise
+
+/// Whether a page that loaded between `start_ms` and `end_ms` was slow (over 2 seconds).
+pub fn is_slow(start_ms: u64, end_ms: u64) -> bool {
+    let took = std.time.millis((end_ms - start_ms).to_i64())
+    took > std.time.seconds(2)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "under two seconds is fine" {
+    assert !is_slow(0, 500)
+    assert !is_slow(1000, 2500)
+    assert !is_slow(10, 10)
+}
+
+test "exactly two seconds is fine" {
+    assert !is_slow(100, 2100)
+}
+
+test "over two seconds is slow" {
+    assert is_slow(0, 2001)
+    assert is_slow(500, 9000)
+}

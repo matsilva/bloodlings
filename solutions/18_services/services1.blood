@@ -1,0 +1,26 @@
+// services1.blood
+//
+// A service is a list of things your program needs from the outside world: a clock, a
+// shop, a file system. A function that calls a service must say so with `needs { Name }`.
+// Then the caller decides which layer supplies the service.
+//
+// `greeting` calls `Clock.hour()` but doesn't declare it. Declare that it needs `Clock`.
+
+namespace exercise
+
+pub service Clock { fn hour() -> u64 }
+
+/// A greeting that fits the time of day.
+pub fn greeting() -> str needs { Clock } {
+    if Clock.hour() < 12 { "Good morning" } else { "Hello" }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+layer At(h: u64): Clock { fn hour() -> u64 { h } }
+
+test "the greeting follows the clock" {
+    provide { At(8) } { assert greeting() == "Good morning" }
+    provide { At(15) } { assert greeting() == "Hello" }
+    provide { At(12) } { assert greeting() == "Hello" }
+}

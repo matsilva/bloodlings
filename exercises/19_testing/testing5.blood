@@ -1,0 +1,28 @@
+// testing5.blood
+//
+// A budget is a promise about cost, checked while the code runs. `@budget(max_heap_allocs: 0)`
+// means: never ask for memory. The test below calls `count_words` inside such a budget.
+//
+// `text.split(" ")` builds a list, which needs memory. Count the spaces instead: the number
+// of words is one more than the number of spaces. `text.byte(i)` reads one byte, and a
+// space is `' '`.
+
+namespace exercise
+
+/// How many words `text` has, words being separated by single spaces.
+pub fn count_words(text: str) -> u64 {
+    text.split(" ").len()
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+@budget(max_heap_allocs: 0)
+fn count_without_memory(text: str) -> u64 {
+    count_words(text)
+}
+
+test "counts words without asking for memory" {
+    assert count_without_memory("one") == 1
+    assert count_without_memory("two words") == 2
+    assert count_without_memory("a rather longer sentence with seven words") == 7
+}

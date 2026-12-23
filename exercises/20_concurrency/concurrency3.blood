@@ -1,0 +1,32 @@
+// concurrency3.blood
+//
+// Inside a `scope`, `fork { work() }` starts a task that runs while your code
+// carries on. A task is a linear value: it must be waited for exactly once.
+// `std.tasks.Task.join_ok(move task)` waits for it and gives you its result.
+//
+// `slices` starts a task that bakes a cake but never waits for it. Join the task
+// and add its slices to `extra`.
+
+namespace exercise
+
+/// Bakes a cake and says how many slices it has.
+pub fn bake() -> u64 {
+    8
+}
+
+/// How many slices of cake there are: the cake's slices, plus `extra`.
+pub fn slices(extra: u64) -> u64 needs { std.tasks.Tasks } {
+    scope {
+        let task = fork { bake() }
+        extra
+    }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "the cake is counted" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert slices(2) == 10
+        assert slices(0) == 8
+    }
+}

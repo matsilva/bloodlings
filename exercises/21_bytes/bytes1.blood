@@ -1,0 +1,28 @@
+// bytes1.blood
+//
+// Files and networks deliver bytes. A `str` is always valid UTF-8 text, but not
+// every pile of bytes is, so turning bytes into text can fail with `std.Malformed`.
+//
+// `decode` ignores that. Handle the failure with a fallback: `expr ?? default`
+// gives the default when `expr` fails. Use the text `"<invalid>"`.
+
+namespace exercise
+
+/// The message in `data` as text, or `"<invalid>"` if the bytes aren't valid text.
+pub fn decode(data: Vec<u8>) -> str {
+    std.bytes.to_str(data)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "good bytes become text" {
+    let hello: Vec<u8> = [104, 105]
+    assert decode(hello) == "hi"
+    let empty: Vec<u8> = []
+    assert decode(empty) == ""
+}
+
+test "broken bytes give the fallback" {
+    let broken: Vec<u8> = [104, 255, 254]
+    assert decode(broken) == "<invalid>"
+}

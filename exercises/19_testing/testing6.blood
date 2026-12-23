@@ -1,0 +1,29 @@
+// testing6.blood
+//
+// A property test has parameters, and Blood runs it many times with different random values.
+// If one run fails, Blood shrinks the input to the smallest failing case.
+//
+// `random.pick(1000)` picks a number below 1000. The test says the pages must hold every
+// row, whatever the number of rows. `page_count` rounds down, so a partly full last page is
+// lost. Round up.
+
+namespace exercise
+
+/// How many pages of 25 rows are needed for `rows` rows.
+pub fn page_count(rows: u64) -> u64 {
+    rows / 25
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "every row fits" (seed: u64, mut random: std.Tape) {
+    let rows = random.pick(1000)
+    assert page_count(rows) * 25 >= rows
+}
+
+test "no extra pages" {
+    assert page_count(0) == 0
+    assert page_count(25) == 1
+    assert page_count(26) == 2
+    assert page_count(50) == 2
+}

@@ -1,0 +1,75 @@
+// final1.blood
+//
+// Final project, part 1: a bank ledger. A ledger is a list of `Tx` (transactions):
+// deposits add money and withdrawals take it out. Start from 0.
+//
+// Write `balance`. It returns the money left after all transactions. If a
+// withdrawal asks for more than the account holds at that moment, fail with
+// `Overdrawn { at, short }`: `at` is the 0-based position of the transaction in the
+// list, and `short` is how much money was missing. Don't skip it: stop at the
+// first overdraft.
+//
+// The starter body is a typed hole, `?1: u64`. The compiler refuses it and the
+// report shows the type you need and the names you can use. Replace it with real code.
+// You'll want: a `for` loop, a `match`, `fail`, and a running total.
+
+namespace exercise
+
+pub enum Tx {
+    Deposit(u64),
+    Withdraw(u64),
+}
+
+/// The failure when a withdrawal asks for more money than the account has.
+pub struct Overdrawn {
+    at: u64,
+    short: u64,
+}
+
+/// The money left after every transaction, or the first overdraft.
+pub fn balance(txs: Vec<Tx>) -> u64 fails { Overdrawn } {
+    let total: u64 = 0
+    for i in 0..txs.len() {
+        match txs[i] {
+            .Deposit(n) => {
+                total += n
+            }
+            .Withdraw(n) => {
+                if n > total {
+                    fail Overdrawn { at: i, short: n - total }
+                }
+                total -= n
+            }
+        }
+    }
+    total
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "no transactions, no money" {
+    let txs: Vec<Tx> = []
+    assert balance(txs)? == 0
+}
+
+test "deposits add up" {
+    let txs: Vec<Tx> = [Tx.Deposit(10), Tx.Deposit(5)]
+    assert balance(txs)? == 15
+}
+
+test "withdrawals take money out" {
+    let txs: Vec<Tx> = [Tx.Deposit(10), Tx.Withdraw(4), Tx.Deposit(1), Tx.Withdraw(7)]
+    assert balance(txs)? == 0
+}
+
+test "an overdraft says where and by how much" {
+    let txs: Vec<Tx> = [Tx.Deposit(10), Tx.Withdraw(4), Tx.Withdraw(9), Tx.Deposit(50)]
+    let report = try { balance(txs)?; 0 } catch { Overdrawn { at, short } => at * 100 + short }
+    assert report == 203
+}
+
+test "the first transaction can overdraw" {
+    let txs: Vec<Tx> = [Tx.Withdraw(3)]
+    let report = try { balance(txs)?; 0 } catch { Overdrawn { at, short } => at * 100 + short }
+    assert report == 3
+}

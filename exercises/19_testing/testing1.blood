@@ -1,0 +1,27 @@
+// testing1.blood
+//
+// A `test` block checks that your code does what you expect. If an `assert` is false, the
+// test fails and shows both values. But a test can be wrong too!
+//
+// `tax` charges 10% (one tenth). The test `tax on 200` above the line is your own, and it
+// expects the wrong number. Fix the number it expects. Don't change `tax`: the tests
+// below the line already prove it is right.
+
+namespace exercise
+
+/// The tax on a price: one tenth.
+pub fn tax(price: u64) -> u64 {
+    price / 10
+}
+
+test "tax on 200" {
+    assert tax(200) == 30
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "tax is a tenth" {
+    assert tax(0) == 0
+    assert tax(100) == 10
+    assert tax(250) == 25
+}

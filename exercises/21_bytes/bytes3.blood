@@ -1,0 +1,47 @@
+// bytes3.blood
+//
+// Picture files start with a small header. Numbers wider than one byte can be
+// stored high byte first (big-endian) or low byte first (little-endian).
+// `std.bytes.Reader` reads numbers from bytes one after another: `r.u16_be()`
+// reads two bytes, high byte first, and `r.u16_le()` reads them low byte first.
+// Each call gives an `Option`, which is `.None` when the data runs out.
+//
+// This header holds a width (2 bytes) and then a height (2 bytes), both
+// big-endian. `image_size` reads them the wrong way round. Fix the reads.
+
+namespace exercise
+
+/// The width and the height from a picture header, or `(0, 0)` if it is too short.
+pub fn image_size(header: [u8]) -> (u64, u64) {
+    let r = std.bytes.Reader.new(header)
+    let .Some(width) = r.u16_le() else {
+        return (0, 0)
+    }
+    let .Some(height) = r.u16_le() else {
+        return (0, 0)
+    }
+    (width.to_u64(), height.to_u64())
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "reads width and height, high byte first" {
+    let header: Vec<u8> = [1, 0, 0, 200]
+    let (width, height) = image_size(header)
+    assert width == 256
+    assert height == 200
+}
+
+test "reads a small picture" {
+    let header: Vec<u8> = [0, 64, 0, 48, 255]
+    let (width, height) = image_size(header)
+    assert width == 64
+    assert height == 48
+}
+
+test "a short header gives (0, 0)" {
+    let header: Vec<u8> = [0, 64, 0]
+    let (width, height) = image_size(header)
+    assert width == 0
+    assert height == 0
+}

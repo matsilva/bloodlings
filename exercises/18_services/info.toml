@@ -1,0 +1,53 @@
+# Bloodlings module metadata. `expect` is how the starting code fails:
+# `test` (it compiles, a test fails) or the name of the one compiler error.
+title = "Services"
+
+[[exercises]]
+name = "services1"
+expect = "service_wiring"
+hint = '''
+The compiler says `greeting` uses a service it never declared.
+A function lists the services it calls after its return type: `-> str needs { ... }`.
+'''
+
+[[exercises]]
+name = "services2"
+expect = "test"
+hint = '''
+Look at the test: with `LoadedDice` in place, `play()` must say "six!".
+What number does `roll` return now? A layer is ordinary code, so change its body.
+'''
+
+[[exercises]]
+name = "services3"
+expect = "service_wiring"
+hint = '''
+`order` needs a `Shop`, and `preview` has none to give it.
+Wrap the call so a layer is in place for it: `provide { SomeLayer } { ... }`.
+'''
+
+[[exercises]]
+name = "services4"
+expect = "test"
+hint = '''
+`At(h: u64)` receives a number, but the body never looks at it.
+Which value should `hour` give back, so `At(15)` says 15?
+'''
+
+[[exercises]]
+name = "services5"
+expect = "test"
+hint = '''
+The failing tests are about `size_from`. Look at the text it parses: files end with a newline.
+`text.trim()` removes the whitespace around a string.
+Then look at the value after `??`: it is used when parsing fails.
+'''
+
+[[exercises]]
+name = "services6"
+expect = "test"
+hint = '''
+The layer says it needs a `Clock`, but its `greet` never asks the clock.
+Inside a layer you call a service the same way as anywhere else: `Clock.hour()`.
+Use an `if` to pick the greeting.
+'''

@@ -1,0 +1,36 @@
+// stdlib5.blood
+//
+// To read one value from a JSON document you don't need a struct. A
+// `std.json.Cursor` starts at the outermost value; `.field("name")?` steps into
+// a field, and `.u64_or("name", 8080)?` reads a number, or gives a default when
+// the field is missing.
+//
+// `port_of` should read `port` inside the `server` object. It looks for `port`
+// at the top of the document instead. Step into `server` first.
+
+namespace exercise
+
+/// The port in the `server` section of a settings document, or 8080 when it has none.
+pub fn port_of(json: str) -> u64 fails { std.json.Bad } {
+    let start = std.json.Cursor.new(std.bytes.of_str(json))
+    start.u64_or("port", 8080)?
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "reads the port from the server section" {
+    assert port_of("{\"server\":{\"host\":\"a\",\"port\":3000}}")? == 3000
+}
+
+test "ignores a port outside the server section" {
+    assert port_of("{\"port\":1,\"server\":{\"port\":3000}}")? == 3000
+}
+
+test "defaults to 8080" {
+    assert port_of("{\"server\":{\"host\":\"a\"}}")? == 8080
+}
+
+test "refuses a port that isn't a number" {
+    let bad: Option<u64> = try port_of("{\"server\":{\"port\":\"door\"}}")
+    assert bad.is_none()
+}

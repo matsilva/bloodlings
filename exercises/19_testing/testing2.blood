@@ -1,0 +1,27 @@
+// testing2.blood
+//
+// `requires` is a contract: a condition every caller must meet. Blood checks it when it can,
+// so a call that breaks it is refused before the program runs.
+//
+// `share` requires `people > 0`. `split_bill` passes a literal 0, so the compiler refuses it.
+// Pass the number of people it was given.
+
+namespace exercise
+
+/// Each person's part of a bill.
+pub fn share(total: u64, people: u64) -> u64 requires people > 0 {
+    total / people
+}
+
+/// Splits a bill between `people`, who must be at least one.
+pub fn split_bill(total: u64, people: u64) -> u64 requires people > 0 {
+    share(total, 0)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "the bill is split evenly" {
+    assert split_bill(90, 3) == 30
+    assert split_bill(90, 1) == 90
+    assert split_bill(100, 8) == 12
+}

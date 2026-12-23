@@ -1,0 +1,49 @@
+title = "The standard library"
+
+[[exercises]]
+name = "stdlib1"
+expect = "unhandled_failure"
+hint = '''
+The report names an error that isn't listed: `std.Overflow`. Look at the `fails { ... }`
+part of the signature and list both errors, separated by a comma.
+'''
+
+[[exercises]]
+name = "stdlib2"
+expect = "test"
+hint = '''
+Look at the range in the `for` loop. `0..n` stops before `n`, so what does `0..n - 1`
+skip? The lines are numbered from 0.
+'''
+
+[[exercises]]
+name = "stdlib3"
+expect = "trait_impl"
+hint = '''
+The compiler says `Order` doesn't implement `std.Json`. A line above the struct,
+starting with `@derive(`, makes Blood write that code for you.
+'''
+
+[[exercises]]
+name = "stdlib4"
+expect = "test"
+hint = '''
+Look at `font_size` in the struct. A field's default is written after an `=`.
+What should the default be when the file says nothing?
+'''
+
+[[exercises]]
+name = "stdlib5"
+expect = "test"
+hint = '''
+`port` is inside `server`, but the cursor starts at the outside of the document.
+Move the cursor with `field("...")?` before reading the number.
+'''
+
+[[exercises]]
+name = "stdlib6"
+expect = "test"
+hint = '''
+`std.time.millis(200)` is 200 milliseconds. Two seconds is a different call; the other
+unit constructor is `std.time.seconds(...)`. You never need to convert by hand.
+'''

@@ -1,0 +1,32 @@
+// services3.blood
+//
+// `provide { Layer } { ... }` runs a block with a layer supplying the services inside it.
+// Code outside any `provide` has no layer, so it can't call a function that `needs` a service.
+//
+// `preview` should show what `order` would do without really ordering. Call `order` inside
+// a `provide` block that uses the `Pretend` layer.
+
+namespace exercise
+
+pub service Shop { fn send(item: str) -> str }
+
+/// Sends nothing, and says so.
+pub layer Pretend: Shop {
+    fn send(item: str) -> str { "would order $item" }
+}
+
+pub fn order(item: str) -> str needs { Shop } {
+    Shop.send(item)
+}
+
+/// What `order` would do, without doing it.
+pub fn preview(item: str) -> str {
+    order(item)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a preview orders nothing" {
+    assert preview("tea") == "would order tea"
+    assert preview("cake") == "would order cake"
+}

@@ -1,0 +1,37 @@
+// bytes4.blood
+//
+// `std.bytes.Bytes` is a growing buffer for building binary data. Add to it with
+// `push_byte`, `push_str` and friends, then call `into_vec` to get a `Vec<u8>`.
+//
+// A name tag is stored as: one byte with the length of the name, then the bytes
+// of the name, then the age as one byte. `encode` forgets the length byte. Add it.
+
+namespace exercise
+
+/// The name tag for `name`: its length, its bytes, then `age`.
+pub fn encode(name: str, age: u8) -> Vec<u8> {
+    let out = std.bytes.Bytes.new()
+    out.push_byte(name.len().to_u8())
+    out.push_str(name)
+    out.push_byte(age)
+    out.into_vec()
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a name tag has a length, a name and an age" {
+    let tag = encode("Ada", 36)
+    assert tag.len() == 5
+    assert tag[0] == 3
+    assert tag[1] == 65
+    assert tag[2] == 100
+    assert tag[3] == 97
+    assert tag[4] == 36
+}
+
+test "an empty name still has a length" {
+    let tag = encode("", 9)
+    assert tag.len() == 2
+    assert tag[0] == 0
+    assert tag[1] == 9
+}

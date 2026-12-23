@@ -1,0 +1,36 @@
+// stdlib2.blood
+//
+// A bill is text with one item on each line, like "tea 3": a name, a space and
+// a price. `text.lines()` gives the lines, `line.split(" ")` splits a line into
+// words, and `std.num.parse_u64` turns the price into a number.
+//
+// `bill_total` adds up all the prices, but it always leaves out the last line.
+// Find out why by reading the loop, then fix it.
+
+namespace exercise
+
+/// The sum of the prices in `text`, which has one "name price" line per item.
+pub fn bill_total(text: str) -> u64 {
+    let lines = text.lines()
+    let total: u64 = 0
+    for i in 0..lines.len() {
+        let words = lines[i].split(" ")
+        total += std.num.parse_u64(words[1]) ?? 0
+    }
+    total
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "adds up every line" {
+    assert bill_total("tea 3\nbun 4\njam 5") == 12
+    assert bill_total("tea 3\nbun 4") == 7
+}
+
+test "one line is a whole bill" {
+    assert bill_total("tea 3") == 3
+}
+
+test "a trailing newline changes nothing" {
+    assert bill_total("tea 3\nbun 4\n") == 7
+}

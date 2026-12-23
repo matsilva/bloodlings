@@ -1,0 +1,33 @@
+// services2.blood
+//
+// A layer is one way to supply a service. Tests use layers to make the outside world
+// predictable. `LoadedDice` is a die that always shows the same number.
+//
+// `play` says "six!" when the die shows 6. The layer must always roll a 6. Fix the layer.
+
+namespace exercise
+
+pub service Dice { fn roll() -> u64 }
+
+/// A die that always shows 6.
+pub layer LoadedDice: Dice {
+    fn roll() -> u64 { 6 }
+}
+
+/// Rolls the die and reports the result.
+pub fn play() -> str needs { Dice } {
+    if Dice.roll() == 6 { "six!" } else { "try again" }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a loaded die rolls six" {
+    provide { LoadedDice } { assert play() == "six!" }
+}
+
+test "the loaded die is steady" {
+    provide { LoadedDice } {
+        assert Dice.roll() == 6
+        assert Dice.roll() == 6
+    }
+}

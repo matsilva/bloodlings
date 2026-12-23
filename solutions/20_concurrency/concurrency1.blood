@@ -1,0 +1,36 @@
+// concurrency1.blood
+//
+// Making breakfast takes two jobs: toast and eggs. `all { a(), b() }` runs both
+// jobs at the same time and waits for both. Running tasks is a service, called
+// `std.tasks.Tasks`, and a function that uses it has to say so in its signature.
+//
+// `breakfast` uses `all` but doesn't list the service. Read the report, then
+// fix the signature of `breakfast`.
+
+namespace exercise
+
+/// Minutes to make toast.
+pub fn toast(slices: u64) -> u64 {
+    slices * 2
+}
+
+/// Minutes to cook eggs.
+pub fn eggs(count: u64) -> u64 {
+    count * 3
+}
+
+/// Minutes of work for a whole breakfast. Both parts run at the same time.
+pub fn breakfast(slices: u64, count: u64) -> u64 needs { std.tasks.Tasks } {
+    let (a, b) = all { toast(slices), eggs(count) }
+    a + b
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "both jobs get done" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert breakfast(2, 3) == 13
+        assert breakfast(0, 1) == 3
+        assert breakfast(0, 0) == 0
+    }
+}

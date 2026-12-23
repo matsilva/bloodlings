@@ -1,0 +1,35 @@
+title = "Bytes and slices"
+
+[[exercises]]
+name = "bytes1"
+expect = "unhandled_failure"
+hint = '''
+The compiler says `std.Malformed` is not handled. Bytes that aren't valid text make the
+conversion fail. Put `?? "..."` after the call to give a value to use when it fails.
+'''
+
+[[exercises]]
+name = "bytes2"
+expect = "test"
+hint = '''
+The test with only a header says the body is empty, and an empty packet must not crash.
+First check `packet.len()`. Then `packet[1..]` is the view that starts after the header:
+how long is it?
+'''
+
+[[exercises]]
+name = "bytes3"
+expect = "test"
+hint = '''
+Read the failing numbers: the test expects 256 but gets 1. The reader has two
+ways to read two bytes: `u16_be` (high byte first) and `u16_le`. You need the other one,
+in both places.
+'''
+
+[[exercises]]
+name = "bytes4"
+expect = "test"
+hint = '''
+The tag must start with a byte holding the name's length. Push it before the name.
+`name.len()` is a `u64`; `.to_u8()` turns it into the `u8` that `push_byte` takes.
+'''

@@ -1,0 +1,39 @@
+// stdlib4.blood
+//
+// `std.json.decode<T>(text)` builds a struct from JSON text. When a field has a
+// default value (`font_size: u64 = 14`) and the JSON leaves that field out,
+// decoding uses the default instead of failing.
+//
+// An app should start with font size 14 when the settings file doesn't say. The
+// default in `Settings` is wrong. Fix it.
+
+namespace exercise
+
+@derive(std.Json)
+pub struct Settings {
+    theme: str,
+    font_size: u64 = 14,
+}
+
+/// The settings written in `text`.
+pub fn load(text: str) -> Settings fails { std.json.Bad } {
+    std.json.decode<Settings>(text)?
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a missing font size is 14" {
+    let settings = load("{\"theme\":\"dark\"}")?
+    assert settings.theme == "dark"
+    assert settings.font_size == 14
+}
+
+test "a written font size wins" {
+    let settings = load("{\"theme\":\"light\",\"font_size\":20}")?
+    assert settings.font_size == 20
+}
+
+test "a theme is required" {
+    let broken: Option<Settings> = try load("{\"font_size\":20}")
+    assert broken.is_none()
+}

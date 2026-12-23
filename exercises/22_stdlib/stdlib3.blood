@@ -1,0 +1,29 @@
+// stdlib3.blood
+//
+// `std.json.encode(value)` turns a value into JSON text. It only works for types
+// that have been taught how: put `@derive(std.Json)` above the struct and Blood
+// writes that code for you.
+//
+// `Order` can't be encoded yet. Add the derive.
+
+namespace exercise
+
+pub struct Order {
+    id: u64,
+    item: str,
+}
+
+/// The order as JSON text.
+pub fn to_json(order: Order) -> str {
+    std.json.encode(order)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "writes every field" {
+    assert to_json(Order { id: 7, item: "tea" }) == "{\"id\":7,\"item\":\"tea\"}"
+}
+
+test "writes another order" {
+    assert to_json(Order { id: 12, item: "jam" }) == "{\"id\":12,\"item\":\"jam\"}"
+}

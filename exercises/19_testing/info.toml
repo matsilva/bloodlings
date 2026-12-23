@@ -1,0 +1,53 @@
+# Bloodlings module metadata. `expect` is how the starting code fails:
+# `test` (it compiles, a test fails) or the name of the one compiler error.
+title = "Tests and contracts"
+
+[[exercises]]
+name = "testing1"
+expect = "test"
+hint = '''
+Read the failure: the test compared `20` with `30`.
+Work out the tax on 200 by hand (one tenth), then change the number in the test.
+'''
+
+[[exercises]]
+name = "testing2"
+expect = "contract_violation_static"
+hint = '''
+The compiler proved that `share(total, 0)` breaks the rule `people > 0`.
+`split_bill` receives `people` as a parameter: which value should it pass on?
+'''
+
+[[exercises]]
+name = "testing3"
+expect = "test"
+hint = '''
+Two tests fail for different reasons: `part > whole` breaks the `ensures` promise,
+and a `whole` of 0 divides by zero.
+Handle those two cases before the division, using `if` and `return`.
+'''
+
+[[exercises]]
+name = "testing4"
+expect = "type_mismatch"
+hint = '''
+A plain `u64` is not a `Volume`: the compiler can't prove it is at most 11.
+`Volume.check(wanted)` answers with an option. `??` picks a value for the failing case.
+'''
+
+[[exercises]]
+name = "testing5"
+expect = "test"
+hint = '''
+In the VM the failure shows as `trap 10`: that is the memory budget being broken.
+Anything that builds a list or a string allocates. A loop over `0..text.len()` with a counter does not.
+Words are separated by single spaces, so there is one more word than there are spaces.
+'''
+
+[[exercises]]
+name = "testing6"
+expect = "test"
+hint = '''
+Blood shrank the failing input to a small number of rows. Try it by hand: how many
+pages do 26 rows need? Integer division rounds down, so add something before dividing.
+'''

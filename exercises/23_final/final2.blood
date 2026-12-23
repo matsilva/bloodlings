@@ -1,0 +1,89 @@
+// final2.blood
+//
+// Final project, part 2: fees. The bank charges a fee on every withdrawal, but how
+// much depends on the account plan. So the fee is a service, `Rates`, and
+// `settle` asks it with `Rates.fee(amount)`.
+//
+// Write two things:
+// - `FlatFee(n)`: a layer of `Rates` that charges `n` for every withdrawal.
+// - `settle`: like `balance` from part 1, but each withdrawal takes out its amount
+//   plus its fee. If the account can't cover both, fail with
+//   `Overdrawn { at, short }`, where `short` is how much money was missing.
+//
+// Both bodies start as typed holes (`?1`, `?2`). The compiler refuses them until
+// you replace each one with code of the type it names.
+
+namespace exercise
+
+pub enum Tx {
+    Deposit(u64),
+    Withdraw(u64),
+}
+
+/// The failure when a withdrawal asks for more money than the account has.
+pub struct Overdrawn {
+    at: u64,
+    short: u64,
+}
+
+/// What the bank charges for a withdrawal of `amount`.
+pub service Rates {
+    fn fee(amount: u64) -> u64
+}
+
+/// A plan that charges `n` on every withdrawal.
+pub layer FlatFee(n: u64): Rates {
+    fn fee(amount: u64) -> u64 {
+        ?2: u64
+    }
+}
+
+/// The money left after every transaction, withdrawals costing amount plus fee.
+pub fn settle(txs: Vec<Tx>) -> u64 needs { Rates } fails { Overdrawn } {
+    ?1: u64
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+/// A plan that charges a tenth of the amount.
+layer TenPercent: Rates {
+    fn fee(amount: u64) -> u64 {
+        amount / 10
+    }
+}
+
+test "a flat fee on each withdrawal" {
+    let txs: Vec<Tx> = [Tx.Deposit(100), Tx.Withdraw(30), Tx.Withdraw(20)]
+    provide { FlatFee(2) } {
+        assert settle(txs)? == 46
+    }
+}
+
+test "deposits are free" {
+    let txs: Vec<Tx> = [Tx.Deposit(10), Tx.Deposit(5)]
+    provide { FlatFee(7) } {
+        assert settle(txs)? == 15
+    }
+}
+
+test "no fee means no extra cost" {
+    let txs: Vec<Tx> = [Tx.Deposit(10), Tx.Withdraw(10)]
+    provide { FlatFee(0) } {
+        assert settle(txs)? == 0
+    }
+}
+
+test "the fee comes from the layer" {
+    let txs: Vec<Tx> = [Tx.Deposit(200), Tx.Withdraw(100)]
+    provide { TenPercent } {
+        assert settle(txs)? == 90
+    }
+}
+
+test "the fee can cause an overdraft" {
+    let txs: Vec<Tx> = [Tx.Deposit(10), Tx.Withdraw(4), Tx.Withdraw(5)]
+    provide { FlatFee(2) } {
+        let report = try { settle(txs)?; 0 } catch { Overdrawn { at, short } => at * 100 + short }
+        assert report == 203
+    }
+}
