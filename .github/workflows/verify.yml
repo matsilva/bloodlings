@@ -1,0 +1,33 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install clang
+        run: sudo apt-get update && sudo apt-get install -y clang
+
+      - name: Install Blood 0.0.19
+        run: |
+          mkdir -p "$RUNNER_TEMP/blood-install"
+          cd "$RUNNER_TEMP/blood-install"
+          curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
+          sh install.sh --version 0.0.19
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+
+      - name: Runner unit tests
+        working-directory: runner
+        run: blood test
+
+      - name: Every starter fails as intended and every solution passes
+        env:
+          NO_COLOR: "1"
+        run: ./bloodlings verify

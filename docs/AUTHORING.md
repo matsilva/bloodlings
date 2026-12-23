@@ -78,11 +78,12 @@ Rules:
 7. Starters that fail at run time must not loop forever or allocate without bound. Each test runs
    in Blood's VM engine with a 10 second limit.
 8. Exercises run with `caps: []`: no real files, network, processes, environment or C. Services in
-   tests use in-memory or fixed layers (`std.sys.MemFs`, `std.sys.Clock.Fixed`,
-   `std.tasks.Tasks.Deterministic`, your own layers).
+   tests use stand-in layers that the VM can run: your own layers, `std.sys.Fs.Empty`,
+   `std.sys.Clock.Fixed` and `std.tasks.Tasks.Deterministic`. (`std.sys.MemFs` needs native
+   execution in 0.0.19, so the VM refuses it.)
 9. Tests run in the VM (`blood test --engine vm`). A few std functions need native execution and
-   are refused there with `host effects require native execution` (for example `std.path.join`).
-   Avoid them.
+   are refused there with `host effects require native execution` (for example `std.path.join`
+   and `std.sys.MemFs`). Avoid them.
 10. Write idiomatic Blood (see `share/skill/SKILL.md` "Write this" table): `pub` on items, no
     `let mut`, `.Some(x)`/`.None`, `x.to_u64()`, `"$name ${expr}"`, closures `{ x => ... }`, no
     semicolons, one statement per line.

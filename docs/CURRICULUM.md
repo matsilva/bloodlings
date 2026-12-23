@@ -440,3 +440,38 @@ Use `std.tasks.Tasks.Deterministic` in every test.
   subtracts the fee from every withdrawal, plus `layer FlatFee(n: u64): Rates` used by the tests.
   Body of `settle` and the layer body are typed holes (only one hole may be refused, so make the
   layer exist with a hole only in `settle`).
+
+---
+
+## Changes made while implementing
+
+The specs above are the design. These exercises changed when Blood 0.0.19 disagreed; the files in
+`exercises/` are the source of truth.
+
+- **numbers2**: `clamp_level` converts the cap with `.to_u64()` first, so the starter has only
+  `literal_out_of_range`; the fix is `u8` → `u16`.
+- **text5**: the starter pushes `piece.clone()`; `move piece` would be refused with `view_escapes`.
+- **structs2**: the fix is `..lamp.clone()`, because `lamp` is a read borrow.
+- **options2**: both parameters are `move`, so the fix is `nick ?? name`.
+- **ownership1**: the starter is `team.push(move name)` (a plain `push(name)` is a
+  `convention_mismatch`, not `moved_read_param`).
+- **ownership2**: `add_points` is a method (`s.add_points(5)`), so the starter has one error only.
+- **vecs3**: `for p in prices` with a write is refused at compile time, so `expect` is
+  `cannot_mutate_immutable_borrow`.
+- **closures3**: storing a closure *literal* in a local is reported as an unsupported construct,
+  not `second_class_closure`, so the exercise copies a closure *parameter* (`let same_rule = rule`).
+- **failures1**: `undeclared_failure` doesn't exist; a `fails` row missing one of two failures is
+  `unhandled_failure`. **failures2**: the row exists, the `?` is missing.
+- **failures4**: a `catch` missing a failure is `non_exhaustive_match`.
+- **failures6**: uses a one-failure helper `seat()`, since `try` into a `Result` takes one failure.
+- **generics6**: default trait methods work, so the exercise teaches one (`expect = "type_mismatch"`:
+  the impls lack `quote` until the trait gives it a body).
+- **services5**: `std.sys.MemFs` needs native execution, so the logic is in a pure `size_from` and
+  `page_size` is tested under `std.sys.Fs.Empty`.
+- **services6**: default layers don't wire inside tests, so it teaches a layer that needs another
+  service (`Greeter.Timed: Greeter needs { Clock }`).
+- **testing5**: a broken heap budget shows in the VM as `trap 10`; the hint says so.
+- **concurrency4**: `race` takes inline blocks, as in Blood's README; `fastest` declares
+  `fails { std.tasks.Cancelled }`.
+- **bytes1**: uses `std.bytes.to_str` (there is no `std.text.from_utf8` in 0.0.19).
+- **final2**: both the layer body and `settle` are typed holes (still one error name).
