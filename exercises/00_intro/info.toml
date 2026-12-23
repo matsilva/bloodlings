@@ -1,0 +1,19 @@
+# Bloodlings module metadata. `expect` is how the starting code fails:
+# `test` (it compiles, a test fails) or the name of the one compiler error.
+title = "Introduction"
+
+[[exercises]]
+name = "intro1"
+expect = "test"
+hint = '''
+Replace `false` with `true` in the body of `ready`, then save the file.
+The last expression in a function body is the value it returns.
+'''
+
+[[exercises]]
+name = "intro2"
+expect = "unbound_name"
+hint = '''
+The compiler says a name is not bound: nothing called `nmae` exists.
+Look closely at the spelling inside the string. The parameter is `name`.
+'''

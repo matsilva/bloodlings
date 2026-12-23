@@ -1,0 +1,27 @@
+// intro2.blood
+//
+// When the compiler refuses your code, Bloodlings shows you its report.
+// Every Blood error has a name, such as `type_mismatch` or `unbound_name`,
+// followed by the file, line and column, and the line itself:
+//
+//     [check] rejected unbound_name: ... at exercises/00_intro/intro2.blood:19:13
+//
+// Read the report, find the line, and fix the code so that it compiles and
+// the test passes.
+//
+// Blood strings insert values with `$name` (or `${expression}`), so
+// "Hello, $name!" becomes "Hello, Ada!" when `name` is "Ada".
+
+namespace exercise
+
+/// A friendly greeting for `name`.
+pub fn greet(name: str) -> str {
+    "Hello, $nmae!"
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "greets by name" {
+    assert greet("Ada") == "Hello, Ada!"
+    assert greet("Blood") == "Hello, Blood!"
+}

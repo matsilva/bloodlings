@@ -1,0 +1,28 @@
+// intro1.blood
+//
+// Welcome to Bloodlings! These exercises teach you to read and write Blood,
+// a fast systems language with ownership checked at compile time, failures
+// listed in signatures, and tests built into the language.
+//
+// Every exercise is a small Blood file with a problem in it. The Bloodlings
+// runner is watching this file. Each time you save, it compiles the file and
+// runs the tests at the bottom. Your job is to make it compile and pass.
+//
+// This first one is a warm-up: `ready` returns `false`. Change it to `true`,
+// save the file and watch the runner turn green. Then press `n` for the next
+// exercise.
+//
+// Stuck? Press `h` in watch mode, or run `./bloodlings hint intro1`.
+
+namespace exercise
+
+/// Are you ready to learn Blood?
+pub fn ready() -> bool {
+    true
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "you are ready" {
+    assert ready()
+}

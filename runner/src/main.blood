@@ -50,6 +50,15 @@ priv fn dispatch(p: Paint) -> u8 needs { std.sys.Host } fails { Trouble } {
         say("bloodlings $VERSION\n")
         return 0
     }
+    if command == "verify" {
+        let show = rest.contains("--show")
+        let filters: Vec<str> = [a.clone() for a in rest if a != "--show"]
+        // Module folders such as `01_functions` load only those modules, so a module that is
+        // being written can't stop another from being verified.
+        let modules_only = !filters.is_empty() && filters.all { f => f.len() > 0 && f.byte(0) >= '0' && f.byte(0) <= '9' }
+        let course = if modules_only { load_modules(".", filters)? } else { load_course(".")? }
+        return cmd_verify(course, filters, show, p)?
+    }
     let course = load_course(".")?
     let prog = load_progress(course)
     if command == "" || command == "watch" { return watch(course, mut prog, p)? }
@@ -58,10 +67,5 @@ priv fn dispatch(p: Paint) -> u8 needs { std.sys.Host } fails { Trouble } {
     if command == "hint" { return cmd_hint(course, prog, name, p)? }
     if command == "reset" { return cmd_reset(course, name, p)? }
     if command == "check" { return cmd_check(course, mut prog, p)? }
-    if command == "verify" {
-        let show = rest.contains("--show")
-        let filters: Vec<str> = [a.clone() for a in rest if a != "--show"]
-        return cmd_verify(course, filters, show, p)?
-    }
     fail Trouble { message: "Unknown command `$command`. Run `./bloodlings help` to see the commands." }
 }

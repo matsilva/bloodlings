@@ -45,6 +45,11 @@ pub const TESTS_MARKER: str = "// ---- Tests: don't change anything below this l
 
 /// Reads every `exercises/*/info.toml`, in the order of the folder names.
 pub fn load_course(root: str) -> Course needs { std.sys.Fs } fails { Trouble } {
+    load_modules(root, [])?
+}
+
+/// Reads the `info.toml` of the module folders in `only`, or of every module when it is empty.
+pub fn load_modules(root: str, only: Vec<str>) -> Course needs { std.sys.Fs } fails { Trouble } {
     let base = "$root/exercises"
     let entries = std.sys.Fs.list(base) catch {
         std.sys.IoError { .. } => fail Trouble { message: "Can't read `$base`. Run Bloodlings from the folder of the course." },
@@ -56,6 +61,7 @@ pub fn load_course(root: str) -> Course needs { std.sys.Fs } fails { Trouble } {
     dirs.sort()
     let all: Vec<Exercise> = []
     for dir in dirs {
+        if !only.is_empty() && !only.contains(dir) { continue }
         let path = "$base/$dir/info.toml"
         let exists = std.sys.Fs.exists(path) ?? false
         if !exists { continue }
