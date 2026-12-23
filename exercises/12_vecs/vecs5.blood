@@ -1,0 +1,44 @@
+// vecs5.blood
+//
+// `items.sort_by { a, b => ... }` sorts a list with your own rule. The closure gets two items and
+// says which comes first: `a.price.cmp(b.price)` puts the smaller price first.
+//
+// Task: `by_price` should put the cheapest item first. Right now it compares the names.
+
+namespace exercise
+
+pub struct Item {
+    pub name: str
+    pub price: u64
+}
+
+/// Sorts the items from the cheapest to the most expensive.
+pub fn by_price(mut items: Vec<Item>) {
+    items.sort_by { (a: Item, b: Item) -> Ordering => a.name.cmp(b.name) }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+fn names(items: Vec<Item>) -> Vec<str> {
+    [i.name.clone() for i in items]
+}
+
+test "the cheapest comes first" {
+    let items: Vec<Item> = [
+        Item { name: "bread", price: 3 }
+        Item { name: "salt", price: 1 }
+        Item { name: "cheese", price: 9 }
+    ]
+    by_price(mut items)
+    assert names(items) == ["salt", "bread", "cheese"]
+}
+
+test "the name does not matter" {
+    let items: Vec<Item> = [
+        Item { name: "apple", price: 8 }
+        Item { name: "zucchini", price: 2 }
+        Item { name: "milk", price: 5 }
+    ]
+    by_price(mut items)
+    assert names(items) == ["zucchini", "milk", "apple"]
+}

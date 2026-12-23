@@ -1,0 +1,43 @@
+// generics1.blood
+//
+// A generic function works with more than one type. `<T>` after the name
+// declares a type parameter, and you use `T` where you would write a type.
+// The compiler works out what `T` is from each call.
+//
+// `pick` returns `a` or `b`, but it only works for text, so the number calls
+// in `sooner` are refused. Make `pick` generic: it should work for two values
+// of any one type.
+
+namespace exercise
+
+/// `a` when `first` holds, and `b` otherwise.
+pub fn pick<T>(first: bool, move a: T, move b: T) -> T {
+    if first { move a } else { move b }
+}
+
+/// The bus or the train, whichever leaves sooner.
+pub fn sooner(bus: u64, train: u64) -> u64 {
+    pick(bus < train, bus, train)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "picks numbers" {
+    assert sooner(5, 9) == 5
+    assert sooner(7, 2) == 2
+    assert sooner(4, 4) == 4
+}
+
+test "picks text" {
+    let word: str = pick(false, "tea", "coffee")
+    assert word == "coffee"
+    let first: str = pick(true, "tea", "coffee")
+    assert first == "tea"
+}
+
+test "picks lists" {
+    let a: Vec<u64> = [1, 2]
+    let b: Vec<u64> = [3]
+    let chosen = pick(false, a, b)
+    assert chosen.len() == 1
+}

@@ -1,0 +1,26 @@
+// closures3.blood
+//
+// In Blood a closure is second-class: you can pass it into a call, but you can't copy it into a
+// variable or keep it in a field. A closure you received as a parameter can go straight into
+// another call, as long as you pass it by its own name.
+//
+// Task: `reprice` runs the pricing `rule` on every price. The starter first stores `rule` in a
+// variable, and the compiler refuses that. Pass `rule` to `map` directly.
+
+namespace exercise
+
+/// Every price, changed by `rule`.
+pub fn reprice(prices: Vec<u64>, rule: u64 -> u64) -> Vec<u64> {
+    prices.map(rule)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "halves every price" {
+    assert reprice([10, 7, 0]) { p => p / 2 } == [5, 3, 0]
+    assert reprice([]) { p => p / 2 }.is_empty()
+}
+
+test "uses the rule it is given" {
+    assert reprice([1, 2, 3]) { p => p + 100 } == [101, 102, 103]
+}

@@ -1,0 +1,10 @@
+title = "Quiz 3: lists, closures, maps, failures"
+
+[[exercises]]
+name = "quiz3"
+expect = "typed_hole"
+hint = '''
+Go line by line: `sheet.lines()` gives a list, and a `for` loop can number the lines with a counter.
+Skip blank lines, then use `std.text.split_once(line, ":")` and `std.num.parse_u64`, and turn their failures into `fail BadLine { line: n }` with a `catch`.
+Build the map with `Map.new<str, u64>()`; read an item's old total with `get_cloned_str(item) ?? 0` and `insert` the new one.
+'''

@@ -1,0 +1,34 @@
+// closures1.blood
+//
+// A closure is a small function without a name that you write right in a call.
+// In `{ w => w.len() > 5 }`, `w` is the parameter and the part after `=>` is the result.
+//
+// `words.any { w => ... }` is `true` if the closure is true for at least one item.
+//
+// Task: `has_allergen` says whether `allergen` is one of the `ingredients`. The starter has a
+// hand-written loop with a mistake in it. Replace the loop with `any` and a closure.
+
+namespace exercise
+
+/// Whether `allergen` is one of the `ingredients`.
+pub fn has_allergen(ingredients: Vec<str>, allergen: str) -> bool {
+    for i in ingredients {
+        if i != allergen {
+            return true
+        }
+    }
+    false
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "finds the allergen" {
+    assert has_allergen(["flour", "nuts", "milk"], "nuts")
+    assert has_allergen(["nuts"], "nuts")
+}
+
+test "no allergen, no problem" {
+    assert !has_allergen(["flour", "milk"], "nuts")
+    assert !has_allergen(["flour"], "nuts")
+    assert !has_allergen([], "nuts")
+}

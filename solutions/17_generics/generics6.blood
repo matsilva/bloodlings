@@ -1,0 +1,51 @@
+// generics6.blood
+//
+// A trait function can have a **default body**. Types that implement the
+// trait get it for free, and may still write their own. Inside the trait, call
+// the other trait functions as `Shipping.cost(s, km)`.
+//
+// Every shipper must say its `cost`, and every `quote` is that cost plus a flat
+// fee of 5. Right now `quote` has no body, so `Bike` and `Van` would each have
+// to write their own. Give `quote` a default body in the trait instead.
+
+namespace exercise
+
+pub trait Shipping {
+    fn cost(s: Self, km: u64) -> u64;
+    fn quote(s: Self, km: u64) -> u64 { Shipping.cost(s, km) + 5 }
+}
+
+pub struct Bike {}
+pub struct Van { pub crates: u64 }
+
+impl Shipping for Bike {
+    fn cost(s: Bike, km: u64) -> u64 { km * 2 }
+}
+
+impl Shipping for Van {
+    fn cost(s: Van, km: u64) -> u64 { 20 + km * s.crates }
+}
+
+/// The lower quote of the two, for the same trip.
+pub fn cheaper<T: Shipping>(a: T, b: T, km: u64) -> u64 {
+    let x = a.quote(km)
+    let y = b.quote(km)
+    if x < y { x } else { y }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a bike quote" {
+    assert Bike {}.quote(0) == 5
+    assert Bike {}.quote(10) == 25
+}
+
+test "a van quote" {
+    assert Van { crates: 2 }.quote(0) == 25
+    assert Van { crates: 2 }.quote(10) == 45
+}
+
+test "the cheaper of two vans" {
+    assert cheaper(Van { crates: 1 }, Van { crates: 3 }, 10) == 35
+    assert cheaper(Van { crates: 3 }, Van { crates: 1 }, 10) == 35
+}

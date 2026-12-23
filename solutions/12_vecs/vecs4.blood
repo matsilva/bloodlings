@@ -1,0 +1,28 @@
+// vecs4.blood
+//
+// A list comprehension builds a new list from an old one: `[n * 2 for n in numbers]`.
+// Add an `if` at the end to keep only some items: `[n for n in numbers if n > 3]`.
+//
+// In text, `$name` inserts a value. To write a real dollar sign before it, write `$$`.
+// So `"$$$p"` is a dollar sign followed by the value of `p`.
+//
+// Task: `tags` returns one price tag per price, like `"$5"`, and skips prices that are 0.
+
+namespace exercise
+
+/// A tag such as `$5` for every price that is not free.
+pub fn tags(prices: Vec<u64>) -> Vec<str> {
+    ["$$$p" for p in prices if p > 0]
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "makes a tag for each price" {
+    assert tags([5, 12]) == ["$5", "$12"]
+}
+
+test "free things get no tag" {
+    assert tags([5, 0, 12]) == ["$5", "$12"]
+    assert tags([0, 0]).is_empty()
+    assert tags([]).is_empty()
+}

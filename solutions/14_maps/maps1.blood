@@ -1,0 +1,32 @@
+// maps1.blood
+//
+// A `Map<str, u64>` stores a number under each text key. Looking a key up can fail, because
+// the key may not be there, so `lookup` returns an `Option<u64>`, not a `u64`.
+//
+// Task: `stock_of` should return how many of `item` are in stock, or 0 if the shop doesn't
+// carry it. Give the `Option` a fallback with `??`.
+
+namespace exercise
+
+/// How many of `item` are in stock (0 if the shop doesn't carry it).
+pub fn stock_of(stock: Map<str, u64>, item: str) -> u64 {
+    stock.lookup(item) ?? 0
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "finds what the shop carries" {
+    let stock: Map<str, u64> = Map.new()
+    stock.insert("tea", 4)
+    stock.insert("jam", 0)
+    assert stock_of(stock, "tea") == 4
+    assert stock_of(stock, "jam") == 0
+}
+
+test "unknown items are out of stock" {
+    let stock: Map<str, u64> = Map.new()
+    stock.insert("tea", 4)
+    assert stock_of(stock, "coffee") == 0
+    let empty: Map<str, u64> = Map.new()
+    assert stock_of(empty, "tea") == 0
+}

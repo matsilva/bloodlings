@@ -1,0 +1,51 @@
+// failures5.blood
+//
+// A failure can be an enum, so one function can fail in several named ways,
+// each with its own details. `catch` then has one branch per variant.
+//
+// `withdraw` must refuse a frozen account first: a frozen account is frozen
+// even when the balance is too low. Right now it checks the balance first.
+// Fix the order in `withdraw`. `message` is finished.
+
+namespace exercise
+
+pub enum Withdraw {
+    Insufficient { short: u64 }
+    Frozen
+}
+
+/// The balance after taking out `amount`.
+pub fn withdraw(balance: u64, amount: u64, frozen: bool) -> u64 fails { Withdraw } {
+    if frozen { fail Withdraw.Frozen }
+    if amount > balance { fail Withdraw.Insufficient { short: amount - balance } }
+    balance - amount
+}
+
+/// What to tell the customer.
+pub fn message(balance: u64, amount: u64, frozen: bool) -> str {
+    try {
+        let left = withdraw(balance, amount, frozen)?
+        "$left left"
+    } catch {
+        Withdraw.Insufficient { short } => "short by $short"
+        Withdraw.Frozen => "account frozen"
+    }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a normal withdrawal" {
+    assert message(10, 4, false) == "6 left"
+}
+
+test "not enough money" {
+    assert message(10, 15, false) == "short by 5"
+}
+
+test "a frozen account is frozen" {
+    assert message(10, 4, true) == "account frozen"
+}
+
+test "frozen wins over too little money" {
+    assert message(10, 15, true) == "account frozen"
+}

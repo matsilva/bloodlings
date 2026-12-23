@@ -1,0 +1,39 @@
+// failures2.blood
+//
+// When you call a function that can fail, you must deal with the failure.
+// One way is to pass it on to your own caller: write `?` after the call.
+// If the call succeeds, you get its result. If it fails, your function ends
+// with the same failure, which is why your function lists it in its `fails` row.
+//
+// `add_dice` adds two dice typed as text. `parse_die` is finished.
+// `add_dice` already lists the failure, but it doesn't pass it on yet.
+
+namespace exercise
+
+pub struct Bad { pub text: str }
+
+/// One die from text: "1" to "6".
+pub fn parse_die(s: str) -> u64 fails { Bad } {
+    let n = std.num.parse_u64(s) ?? 0
+    if n < 1 || n > 6 { fail Bad { text: s.clone() } }
+    n
+}
+
+/// The sum of two dice.
+pub fn add_dice(a: str, b: str) -> u64 fails { Bad } {
+    parse_die(a) + parse_die(b)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "adds valid dice" {
+    assert add_dice("2", "6")? == 8
+    assert add_dice("1", "1")? == 2
+}
+
+test "passes on the bad one" {
+    let first = try { add_dice("9", "2")?; "" } catch { Bad { text } => text }
+    assert first == "9"
+    let second = try { add_dice("2", "x")?; "" } catch { Bad { text } => text }
+    assert second == "x"
+}

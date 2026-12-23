@@ -1,0 +1,48 @@
+// failures8.blood
+//
+// Parsing fails with Blood's own failure types. Callers of your function
+// shouldn't need to know about those, so convert them into a failure of your
+// own: `try { .. } catch { .. }` can end in `fail` inside a branch.
+//
+// `load_port` reads a port number. It should fail with `Config` and say why:
+// "not a number" for text that isn't a number, "too big" for a number over
+// 65535, and "port 0 is reserved" for 0. Right now every problem gets the same
+// reason, and 0 is accepted.
+
+namespace exercise
+
+pub struct Config { pub reason: str }
+
+/// The port in `text`.
+pub fn load_port(text: str) -> u16 fails { Config } {
+    let n = try { std.num.parse_u64(text)? } catch {
+        _ => fail Config { reason: "not a number" }
+    }
+    if n == 0 { fail Config { reason: "port 0 is reserved" } }
+    if n > 65535 { fail Config { reason: "too big" } }
+    n.to_u16()
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+pub fn why(text: str) -> str {
+    try { load_port(text)?; "ok" } catch { Config { reason } => reason }
+}
+
+test "good ports" {
+    assert load_port("80")? == 80
+    assert load_port("65535")? == 65535
+}
+
+test "text is not a number" {
+    assert why("http") == "not a number"
+    assert why("") == "not a number"
+}
+
+test "too big" {
+    assert why("65536") == "too big"
+}
+
+test "zero is reserved" {
+    assert why("0") == "port 0 is reserved"
+}

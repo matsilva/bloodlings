@@ -1,0 +1,33 @@
+// maps2.blood
+//
+// `insert(key, value)` replaces whatever value the key had before. To count things, read the
+// count so far, add 1, and insert the new total.
+//
+// Task: `count_votes` returns a map from each name to the number of votes it got. The starter
+// reads the count so far, but then inserts 1 every time.
+
+namespace exercise
+
+/// The number of votes for each name.
+pub fn count_votes(votes: Vec<str>) -> Map<str, u64> {
+    let result: Map<str, u64> = Map.new()
+    for vote in votes {
+        let so_far = result.lookup(vote.clone()) ?? 0
+        result.insert(vote.clone(), so_far + 1)
+    }
+    result
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "counts every vote" {
+    let result = count_votes(["Ada", "Bo", "Ada", "Ada", "Cy", "Bo"])
+    assert result.len() == 3
+    assert result.lookup("Ada") == .Some(3)
+    assert result.lookup("Bo") == .Some(2)
+    assert result.lookup("Cy") == .Some(1)
+}
+
+test "no votes, no names" {
+    assert count_votes([]).is_empty()
+}

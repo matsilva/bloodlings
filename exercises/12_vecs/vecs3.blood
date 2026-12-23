@@ -1,0 +1,36 @@
+// vecs3.blood
+//
+// A plain `for p in prices` loop only lets you look at each item. To change the items inside the
+// list, borrow them for editing with `for p in mut prices`.
+//
+// Task: `discount` lowers every price in the list by `pct` percent (round down the amount taken
+// off). The compiler tells you what is wrong with the loop. Fix the loop header.
+
+namespace exercise
+
+/// Takes `pct` percent off every price.
+pub fn discount(mut prices: Vec<u64>, pct: u64) {
+    for p in prices {
+        p = p - p * pct / 100
+    }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "every price goes down" {
+    let prices: Vec<u64> = [100, 50, 20]
+    discount(mut prices, 10)
+    assert prices == [90, 45, 18]
+}
+
+test "0 percent changes nothing" {
+    let prices: Vec<u64> = [7, 8]
+    discount(mut prices, 0)
+    assert prices == [7, 8]
+}
+
+test "an empty list stays empty" {
+    let prices: Vec<u64> = []
+    discount(mut prices, 50)
+    assert prices.is_empty()
+}

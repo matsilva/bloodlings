@@ -1,0 +1,54 @@
+// generics5.blood
+//
+// `@derive(..)` above a type writes trait implementations for you. `Eq` lets you
+// compare with `==`, and `Ord` lets you order values, so `sort()` works.
+// A derived struct compares field by field, in the order of the fields.
+// Every field's type needs the trait as well.
+//
+// `best_first` sorts cards and `has` looks for one. Cards can't be compared yet,
+// so the compiler refuses both. Derive what is needed on `Card` and on `Suit`.
+
+namespace exercise
+
+@derive(Copy, Eq, Ord)
+pub enum Suit { Clubs, Hearts, Spades }
+
+@derive(Eq, Ord)
+pub struct Card { pub rank: u64, pub suit: Suit }
+
+/// The cards from the lowest to the highest: first by rank, then by suit.
+pub fn sorted(move cards: Vec<Card>) -> Vec<Card> {
+    cards.sort()
+    cards
+}
+
+/// Whether `wanted` is in `cards`.
+pub fn has(cards: Vec<Card>, wanted: Card) -> bool {
+    for c in cards {
+        if c == wanted { return true }
+    }
+    false
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "finds a card" {
+    let hand: Vec<Card> = [Card { rank: 7, suit: .Hearts }, Card { rank: 2, suit: .Clubs }]
+    assert has(hand, Card { rank: 2, suit: .Clubs })
+    assert !has(hand, Card { rank: 2, suit: .Hearts })
+    assert !has(hand, Card { rank: 3, suit: .Clubs })
+}
+
+test "sorts by rank, then by suit" {
+    let hand: Vec<Card> = [
+        Card { rank: 7, suit: .Spades },
+        Card { rank: 2, suit: .Hearts },
+        Card { rank: 7, suit: .Clubs },
+        Card { rank: 2, suit: .Clubs },
+    ]
+    let out = sorted(hand)
+    assert out[0] == Card { rank: 2, suit: .Clubs }
+    assert out[1] == Card { rank: 2, suit: .Hearts }
+    assert out[2] == Card { rank: 7, suit: .Clubs }
+    assert out[3] == Card { rank: 7, suit: .Spades }
+}

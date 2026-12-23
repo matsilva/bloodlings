@@ -1,0 +1,28 @@
+// failures3.blood
+//
+// `call() ?? value` means: use the result of the call, or `value` if the
+// call fails. The function around it then doesn't need a `fails` row.
+//
+// `copies` reads how many copies someone typed. If they typed something that
+// isn't a number (or nothing), they should get 1 copy, not 0.
+
+namespace exercise
+
+/// The number of copies to print, as typed by the user.
+pub fn copies(text: str) -> u64 {
+    std.num.parse_u64(text.trim()) ?? 1
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "reads a number" {
+    assert copies("12") == 12
+    assert copies("  7 ") == 7
+    assert copies("0") == 0
+}
+
+test "falls back to one copy" {
+    assert copies("") == 1
+    assert copies("lots") == 1
+    assert copies("-3") == 1
+}

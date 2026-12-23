@@ -1,0 +1,35 @@
+# Bloodlings module metadata. `expect` is how the starting code fails:
+# `test` (it compiles, a test fails) or the name of the one compiler error.
+title = "Closures"
+
+[[exercises]]
+name = "closures1"
+expect = "test"
+hint = '''
+The loop returns `true` as soon as it sees an ingredient that is *different* from the allergen.
+Replace the whole loop: `ingredients.any { i => ... }`, with a condition that says
+"this ingredient is the allergen".
+'''
+
+[[exercises]]
+name = "closures2"
+expect = "test"
+hint = '''
+`f(x)` calls `f` once. To call it a second time, what should you give it as its argument?
+'''
+
+[[exercises]]
+name = "closures3"
+expect = "second_class_closure"
+hint = '''
+A closure can't be copied into a variable. Delete the `let` line, and give `map` the closure
+parameter by its own name.
+'''
+
+[[exercises]]
+name = "closures4"
+expect = "test"
+hint = '''
+Look at the number in the closure. The test uses several budgets, but the closure always compares
+with 10. Closures can read the parameters of the function around them by name.
+'''

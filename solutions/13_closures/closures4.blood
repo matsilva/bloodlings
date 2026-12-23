@@ -1,0 +1,27 @@
+// closures4.blood
+//
+// A closure can use the local variables around it. This is called capturing.
+// In `prices.filter { p => p > floor }`, the closure reads `floor` from the function around it.
+//
+// Task: `cheap` returns the prices that are at most `budget`. The starter checks against the fixed
+// number 10, so only some budgets work. Use `budget` instead.
+
+namespace exercise
+
+/// The prices that are at most `budget`.
+pub fn cheap(prices: Vec<u64>, budget: u64) -> Vec<u64> {
+    prices.filter { p => p <= budget }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "keeps what fits the budget" {
+    assert cheap([3, 12, 8, 20], 10) == [3, 8]
+    assert cheap([3, 12, 8, 20], 12) == [3, 12, 8]
+}
+
+test "any budget works" {
+    assert cheap([3, 12, 8, 20], 2).is_empty()
+    assert cheap([3, 12, 8, 20], 100) == [3, 12, 8, 20]
+    assert cheap([], 5).is_empty()
+}

@@ -1,0 +1,27 @@
+// closures2.blood
+//
+// A function can take another function as a parameter. The type `u64 -> u64` means "a function
+// that takes a `u64` and returns a `u64`". Inside, you call it like any function: `f(x)`.
+//
+// At the call, write the closure after the arguments: `apply_twice(1) { n => n + 3 }`.
+//
+// Task: `apply_twice` should call `f` on `x`, and then call `f` again on that result.
+
+namespace exercise
+
+/// `f` applied to `x`, and then `f` applied to that result.
+pub fn apply_twice(x: u64, f: u64 -> u64) -> u64 {
+    f(x)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "adds three twice" {
+    assert apply_twice(1) { n => n + 3 } == 7
+    assert apply_twice(0) { n => n + 3 } == 6
+}
+
+test "doubles twice" {
+    assert apply_twice(5) { n => n * 2 } == 20
+    assert apply_twice(0) { n => n * 2 } == 0
+}

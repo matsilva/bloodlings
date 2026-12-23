@@ -1,0 +1,47 @@
+// maps5.blood
+//
+// This exercise puts lists and maps together. `text.split(" ")` cuts a text into words.
+//
+// Task: `most_common` returns the word that appears most often in `text`. If two words are tied,
+// the one that appears first in the text wins. The starter counts the words correctly, and then
+// returns the last word it looks at. Choose the word with the highest count instead.
+
+namespace exercise
+
+/// The word that appears most often. Ties go to the word that comes first in the text.
+pub fn most_common(text: str) -> str {
+    let words = text.split(" ")
+    let counts: Map<str, u64> = Map.new()
+    for word in words {
+        let so_far = counts.lookup(word.clone()) ?? 0
+        counts.insert(word.clone(), so_far + 1)
+    }
+    let best = ""
+    let best_count: u64 = 0
+    for word in words {
+        let n = counts.lookup(word.clone()) ?? 0
+        if n > best_count {
+            best = word.clone()
+            best_count = n
+        }
+    }
+    best
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "finds the most common word" {
+    assert most_common("tea jam tea rice tea jam") == "tea"
+    assert most_common("jam tea tea") == "tea"
+    assert most_common("one two two") == "two"
+}
+
+test "a single word" {
+    assert most_common("solo") == "solo"
+}
+
+test "a tie goes to the word that comes first" {
+    assert most_common("a b b a") == "a"
+    assert most_common("b a a b") == "b"
+    assert most_common("x y z") == "x"
+}

@@ -1,0 +1,52 @@
+# Bloodlings module metadata. `expect` is how the starting code fails:
+# `test` (it compiles, a test fails) or the name of the one compiler error.
+title = "Lists"
+
+[[exercises]]
+name = "vecs1"
+expect = "test"
+hint = '''
+Start with an empty list and `push` items onto it, or write both items inside square brackets.
+Remember to `.clone()` the text parameters. For `count_long`, keep a counter and add 1 inside
+an `if` in the loop.
+'''
+
+[[exercises]]
+name = "vecs2"
+expect = "test"
+hint = '''
+The test with a missing position stops the program with a `bounds_check` trap.
+Look for a list method that returns an `Option` instead, then give the `Option` a fallback with `??`.
+'''
+
+[[exercises]]
+name = "vecs3"
+expect = "cannot_mutate_immutable_borrow"
+hint = '''
+`for p in prices` only borrows each price for reading, so `p = ...` is refused.
+The compiler's hint names the loop form that lets you write to each item. Change only the loop header.
+'''
+
+[[exercises]]
+name = "vecs4"
+expect = "test"
+hint = '''
+Write the comprehension as `[ expression for item in list ]`, and put an `if` at the end to skip
+some items. Inside the text, `$$` gives a dollar sign and `$p` gives the value of `p`.
+'''
+
+[[exercises]]
+name = "vecs5"
+expect = "test"
+hint = '''
+Look at what the closure compares. The test sorts by price, but the starter orders the items by name.
+`a.price.cmp(b.price)` is the shape you need.
+'''
+
+[[exercises]]
+name = "vecs6"
+expect = "test"
+hint = '''
+Count positions: for `[10, 1, 2, 3, 20]` the middle is positions 1 to 3, so the end of the slice is
+one past position 3. How can you write that end using `xs.len()`?
+'''

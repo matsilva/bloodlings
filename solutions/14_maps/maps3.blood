@@ -1,0 +1,35 @@
+// maps3.blood
+//
+// A `Set` remembers values without duplicates. `seen.insert(x)` adds `x`, and `seen.contains(x)`
+// asks whether `x` is already in the set. The order of those two calls matters.
+//
+// Task: `first_repeat` returns the first word that already appeared earlier in the list, or
+// `.None` if no word repeats. For `["a", "b", "c", "b", "a"]` that is `"b"`.
+// The starter always reports the very first word. Fix the order of the steps in the loop.
+
+namespace exercise
+
+/// The first word that already appeared earlier in `words`.
+pub fn first_repeat(words: Vec<str>) -> Option<str> {
+    let seen: Set<str> = Set.new()
+    for word in words {
+        if seen.contains(word.clone()) {
+            return .Some(word.clone())
+        }
+        seen.insert(word.clone())
+    }
+    .None
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "finds the first word that comes back" {
+    assert first_repeat(["a", "b", "c", "b", "a"]) == .Some("b")
+    assert first_repeat(["x", "x"]) == .Some("x")
+}
+
+test "a list without repeats has none" {
+    assert first_repeat(["a", "b", "c"]) == .None
+    assert first_repeat(["a"]) == .None
+    assert first_repeat([]) == .None
+}

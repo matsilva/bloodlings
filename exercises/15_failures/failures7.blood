@@ -1,0 +1,40 @@
+// failures7.blood
+//
+// `defer` runs a statement when the current block ends, however it ends:
+// normally, with `return`, or with a failure passed on by `?`.
+// Write it right after the step that needs cleaning up.
+//
+// `visit` opens the door, does some work and closes the door again. When the
+// work fails, `?` ends the function early and "close" never gets written.
+// Make sure the door is always closed.
+
+namespace exercise
+
+pub struct Oops {}
+
+/// Goes in, does the work and goes out. The log tells what happened.
+pub fn visit(mut log: Vec<str>, fail_inside: bool) fails { Oops } {
+    log.push("open")
+    work(fail_inside)?
+    log.push("close")
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+/// The work done inside the door.
+pub fn work(fail_inside: bool) fails { Oops } {
+    if fail_inside { fail Oops {} }
+}
+
+test "a quiet visit" {
+    let log: Vec<str> = []
+    visit(mut log, false)?
+    assert log == ["open", "close"]
+}
+
+test "the door closes even when the work fails" {
+    let log: Vec<str> = []
+    let failed = (try visit(mut log, true)).is_err()
+    assert failed
+    assert log == ["open", "close"]
+}

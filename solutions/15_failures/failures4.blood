@@ -1,0 +1,44 @@
+// failures4.blood
+//
+// `try { .. } catch { .. }` runs code that can fail and handles each failure
+// with its own branch. Like `match`, a `catch` has to cover every failure the
+// body can raise.
+//
+// `check_name` can fail in two ways, but the `catch` in `describe` handles
+// only one. Add a branch for the other.
+
+namespace exercise
+
+pub struct Empty {}
+pub struct TooLong { pub by: u64 }
+
+/// A name of 1 to 8 letters is fine.
+pub fn check_name(name: str) -> str fails { Empty, TooLong } {
+    if name.len() == 0 { fail Empty {} }
+    if name.len() > 8 { fail TooLong { by: name.len() - 8 } }
+    name.clone()
+}
+
+/// A message for the person who typed `name`.
+pub fn describe(name: str) -> str {
+    try { check_name(name)? } catch {
+        Empty {} => "please type a name"
+        TooLong { by } => "too long by $by"
+    }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "good names are kept" {
+    assert describe("Ada") == "Ada"
+    assert describe("Alexande") == "Alexande"
+}
+
+test "an empty name asks for one" {
+    assert describe("") == "please type a name"
+}
+
+test "a long name says by how much" {
+    assert describe("Alexander") == "too long by 1"
+    assert describe("Bartholomew") == "too long by 3"
+}

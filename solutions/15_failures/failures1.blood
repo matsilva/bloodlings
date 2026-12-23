@@ -1,0 +1,42 @@
+// failures1.blood
+//
+// Blood has no exceptions. A function that can fail says so in its signature,
+// with a `fails` row after the return type: `fails { TooMany }`.
+// `fail TooMany { n }` ends the function with that failure.
+// A function can fail in more than one way. List every failure in the row,
+// separated by commas: `fails { A, B }`.
+//
+// `checked` can fail in two ways, but its row names only one of them.
+// Fix the signature.
+
+namespace exercise
+
+pub struct TooMany { pub n: u64 }
+pub struct NoTickets {}
+
+/// A ticket count: at least 1 and at most 100.
+pub fn checked(n: u64) -> u64 fails { TooMany, NoTickets } {
+    if n == 0 { fail NoTickets {} }
+    if n > 100 { fail TooMany { n } }
+    n
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "good counts pass through" {
+    assert checked(5)? == 5
+    assert checked(1)? == 1
+    assert checked(100)? == 100
+}
+
+test "big counts fail" {
+    let big: Option<u64> = try checked(500)
+    assert big.is_none()
+    let just_over: Option<u64> = try checked(101)
+    assert just_over.is_none()
+}
+
+test "zero tickets fails too" {
+    let none: Option<u64> = try checked(0)
+    assert none.is_none()
+}

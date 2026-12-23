@@ -1,0 +1,37 @@
+// vecs1.blood
+//
+// A `Vec<str>` is a list of text values that can grow. Write one with square brackets, or
+// start with an empty list and add items with `push`.
+//
+// Task:
+// - `guest_list` should return a list holding `first` and then `second`.
+// - `count_long` should count the names that are longer than `min` characters. Use a loop.
+//
+// Parameters are borrowed, so clone a `str` before you put it in a list: `name.clone()`.
+
+namespace exercise
+
+/// The two guests, in order.
+pub fn guest_list(first: str, second: str) -> Vec<str> {
+    []
+}
+
+/// How many names are longer than `min` characters.
+pub fn count_long(names: Vec<str>, min: u64) -> u64 {
+    0
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "the guest list keeps the order" {
+    assert guest_list("Ada", "Bo") == ["Ada", "Bo"]
+    assert guest_list("Bo", "Ada") == ["Bo", "Ada"]
+    assert guest_list("Ada", "Bo").len() == 2
+}
+
+test "counts the long names" {
+    assert count_long(["Ada", "Beatrice", "Bo", "Cornelius"], 3) == 2
+    assert count_long(["Ada", "Bo"], 3) == 0
+    assert count_long(["Ada", "Bo"], 1) == 2
+    assert count_long([], 3) == 0
+}

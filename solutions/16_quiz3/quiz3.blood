@@ -1,0 +1,88 @@
+// quiz3.blood
+//
+// Quiz 3. Time to combine lists, closures, maps and failures.
+//
+// A cafe writes its orders on a sheet, one per line, as `item:count`:
+//
+//     tea:2
+//     cake:1
+//     tea:3
+//
+// `tally` adds up the counts for each item. For that sheet the result has
+// "tea" => 5 and "cake" => 1.
+//
+// Rules:
+//  - Blank lines (or lines with only spaces) are skipped.
+//  - A line is split at the first `:`. Trim the item and the count.
+//  - A line with no `:`, or whose count isn't a number, fails with
+//    `BadLine { line }`. `line` counts from 1 and counts blank lines too.
+//
+// Replace the typed hole `?1: Map<str, u64>` with the real body. Blood's
+// report tells you the type it expects and the names you can use. You may add
+// helper functions above the tests.
+
+namespace exercise
+
+pub struct BadLine { pub line: u64 }
+
+/// The total count for each item on `sheet`.
+pub fn tally(sheet: str) -> Map<str, u64> fails { BadLine } {
+    let totals = Map.new<str, u64>()
+    let number: u64 = 0
+    for raw in sheet.lines() {
+        number += 1
+        let line = raw.trim()
+        if line.len() == 0 { continue }
+        try {
+            let parts = std.text.split_once(line, ":")?
+            let count = std.num.parse_u64(parts.after.trim())?
+            let item = parts.before.trim()
+            let before = totals.get_cloned_str(item) ?? 0
+            totals.insert(item, before + count)
+        } catch {
+            std.NotFound { .. } => fail BadLine { line: number }
+            std.Malformed { .. } => fail BadLine { line: number }
+            std.Overflow { .. } => fail BadLine { line: number }
+        }
+    }
+    totals
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+pub fn total(sheet: str, item: str) -> u64 {
+    let m = tally(sheet) ?? Map.new<str, u64>()
+    m.get_cloned_str(item) ?? 0
+}
+
+pub fn bad_line(sheet: str) -> u64 {
+    try { tally(sheet)?; 0 } catch { BadLine { line } => line }
+}
+
+test "totals per item" {
+    let sheet = "tea:2\ncake:1\ntea:3\n"
+    assert total(sheet, "tea") == 5
+    assert total(sheet, "cake") == 1
+    assert total(sheet, "pie") == 0
+    assert tally(sheet)?.len() == 2
+}
+
+test "an empty sheet is an empty map" {
+    assert tally("")?.len() == 0
+    assert tally("\n  \n")?.len() == 0
+}
+
+test "blank lines and spaces are fine" {
+    let sheet = "\n tea : 4 \n\ncake:1\n   \ntea:1"
+    assert total(sheet, "tea") == 5
+    assert total(sheet, "cake") == 1
+    assert tally(sheet)?.len() == 2
+}
+
+test "a bad line reports its number" {
+    assert bad_line("tea:2\ncake\ntea:3") == 2
+    assert bad_line("tea:2\n\ncake:many") == 3
+    assert bad_line("tea:-1") == 1
+    assert bad_line(":") == 1
+    assert bad_line("tea:2\ncake:1") == 0
+}

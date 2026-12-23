@@ -1,0 +1,40 @@
+// generics2.blood
+//
+// Inside a generic function, `T` could be any type, so you can only do things
+// that work for every type. A bound such as `<T: Eq>` limits the function to
+// types that can be compared with `==`, and in return you may use `==`.
+// (`<T: Ord>` is the same idea for `<` and sorting.)
+//
+// `count_equal` compares with `==` but `T` has no bound, so the compiler
+// refuses it. Add the bound.
+
+namespace exercise
+
+/// How many items in `xs` are equal to `x`.
+pub fn count_equal<T>(xs: Vec<T>, x: T) -> u64 {
+    let n: u64 = 0
+    for item in xs {
+        if item == x { n += 1 }
+    }
+    n
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "counts numbers" {
+    let numbers: Vec<u64> = [1, 2, 1, 1]
+    assert count_equal(numbers, 1) == 3
+    assert count_equal(numbers, 2) == 1
+    assert count_equal(numbers, 9) == 0
+}
+
+test "counts words" {
+    let words: Vec<str> = ["tea", "cake", "tea"]
+    assert count_equal(words, "tea") == 2
+    assert count_equal(words, "pie") == 0
+}
+
+test "an empty list has none" {
+    let none: Vec<bool> = []
+    assert count_equal(none, true) == 0
+}

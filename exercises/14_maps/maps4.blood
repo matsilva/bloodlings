@@ -1,0 +1,53 @@
+// maps4.blood
+//
+// `stock.remove(key)` takes a key out of a map (and returns the old value as an `Option`;
+// write `let _ = ...` to ignore it). Afterwards `lookup` finds nothing for that key, and the map is shorter.
+//
+// Task: `restock` is called when `sold_out` runs out. Take that item out of the map.
+// `total_items` is finished: it adds up every value left in the map.
+
+namespace exercise
+
+/// Removes `sold_out` from the shop's stock.
+pub fn restock(mut stock: Map<str, u64>, sold_out: str) {}
+
+/// How many items are in stock, all kinds together.
+pub fn total_items(stock: Map<str, u64>) -> u64 {
+    let total: u64 = 0
+    for count in stock.values_view() {
+        total += count
+    }
+    total
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+fn shop() -> Map<str, u64> {
+    let stock: Map<str, u64> = Map.new()
+    stock.insert("tea", 4)
+    stock.insert("jam", 2)
+    stock.insert("rice", 10)
+    stock
+}
+
+test "the sold out item is gone" {
+    let stock = shop()
+    restock(mut stock, "jam")
+    assert stock.len() == 2
+    assert stock.lookup("jam") is .None
+    assert stock.lookup("tea") == .Some(4)
+}
+
+test "the total only counts what is left" {
+    let stock = shop()
+    assert total_items(stock) == 16
+    restock(mut stock, "rice")
+    assert total_items(stock) == 6
+}
+
+test "removing an unknown item changes nothing" {
+    let stock = shop()
+    restock(mut stock, "salt")
+    assert stock.len() == 3
+    assert total_items(stock) == 16
+}

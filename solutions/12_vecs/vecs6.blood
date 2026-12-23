@@ -1,0 +1,44 @@
+// vecs6.blood
+//
+// A slice `xs[a..b]` is a view of part of a list: from position `a` up to, but not including, `b`.
+// `xs[1..]` runs from position 1 to the end.
+//
+// Task: `without_ends` adds up every item except the first and the last. Lists with fewer than
+// two items have nothing left, so they give 0. The slice in the starter keeps the last item too.
+
+namespace exercise
+
+/// The sum of all the items.
+pub fn total(xs: [u64]) -> u64 {
+    let sum: u64 = 0
+    for x in xs {
+        sum += x
+    }
+    sum
+}
+
+/// The sum of all the items except the first and the last.
+pub fn without_ends(xs: [u64]) -> u64 {
+    if xs.len() < 2 {
+        return 0
+    }
+    total(xs[1..xs.len() - 1])
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "adds up everything" {
+    assert total([1, 2, 3]) == 6
+    assert total([]) == 0
+}
+
+test "leaves out the first and the last" {
+    assert without_ends([10, 1, 2, 3, 20]) == 6
+    assert without_ends([5, 7, 5]) == 7
+    assert without_ends([4, 4]) == 0
+}
+
+test "short lists have no middle" {
+    assert without_ends([9]) == 0
+    assert without_ends([]) == 0
+}

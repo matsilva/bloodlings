@@ -1,0 +1,27 @@
+// vecs2.blood
+//
+// `xs[i]` stops the program with `bounds_check` when there is no item at position `i`.
+// `xs.get_cloned(i)` is the safe way: it returns an `Option` with a copy of the item, or `.None`.
+// Give the option a fallback with `??`.
+//
+// Task: `nth_or_zero` should return the item at position `i`, or 0 if the list is too short.
+
+namespace exercise
+
+/// The item at position `i`, or 0 if there is none.
+pub fn nth_or_zero(xs: Vec<u64>, i: u64) -> u64 {
+    xs.get_cloned(i) ?? 0
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "reads items that exist" {
+    assert nth_or_zero([4, 5, 6], 0) == 4
+    assert nth_or_zero([4, 5, 6], 2) == 6
+}
+
+test "a missing item is 0" {
+    assert nth_or_zero([4, 5, 6], 3) == 0
+    assert nth_or_zero([4, 5, 6], 100) == 0
+    assert nth_or_zero([], 0) == 0
+}

@@ -1,0 +1,38 @@
+// generics4.blood
+//
+// A trait is a list of functions that a type can implement.
+// `impl Area for Square { .. }` provides them for `Square`. A generic function
+// with the bound `<T: Area>` accepts every type that implements the trait,
+// and can call its functions on the value.
+//
+// `paint` works for anything with an `Area`, and `Square` has one. The tests
+// also paint a `Triangle` (half of base times height), which has none yet.
+// Write the `impl`.
+
+namespace exercise
+
+pub trait Area { fn area(s: Self) -> u64 }
+
+pub struct Square { pub side: u64 }
+pub struct Triangle { pub base: u64, pub height: u64 }
+
+impl Area for Square {
+    fn area(s: Square) -> u64 { s.side * s.side }
+}
+
+/// Tins of paint needed: 2 for each unit of area.
+pub fn paint<T: Area>(thing: T) -> u64 {
+    thing.area() * 2
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "paints a square" {
+    assert paint(Square { side: 3 }) == 18
+    assert paint(Square { side: 0 }) == 0
+}
+
+test "paints a triangle" {
+    assert paint(Triangle { base: 4, height: 5 }) == 20
+    assert paint(Triangle { base: 3, height: 3 }) == 8
+}

@@ -1,0 +1,60 @@
+// generics3.blood
+//
+// A struct can be generic too: `Stack<T>` holds items of any one type.
+// Its functions repeat the `<T>`: `pub fn Stack.pop<T>(mut s: Stack<T>) ..`.
+//
+// A stack gives items back last in, first out: `pop` returns the item added
+// most recently. This `pop` takes the oldest one instead. Fix it so the
+// stack works the same for numbers and for text.
+
+namespace exercise
+
+pub struct Stack<T> { pub items: Vec<T> }
+
+pub fn Stack.new<T>() -> Stack<T> {
+    Stack { items: [] }
+}
+
+pub fn Stack.push<T>(mut s: Stack<T>, move x: T) {
+    s.items.push(move x)
+}
+
+/// The item added last, or `.None` when the stack is empty.
+pub fn Stack.pop<T>(mut s: Stack<T>) -> Option<T> {
+    try s.items.remove(0)
+}
+
+/// How many items are on the stack.
+pub fn Stack.size<T>(s: Stack<T>) -> u64 {
+    s.items.len()
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a stack of numbers" {
+    let s: Stack<u64> = Stack.new()
+    s.push(1)
+    s.push(2)
+    s.push(3)
+    assert s.size() == 3
+    assert s.pop() == .Some(3)
+    assert s.pop() == .Some(2)
+    assert s.size() == 1
+}
+
+test "a stack of text" {
+    let s: Stack<str> = Stack.new()
+    s.push("a")
+    s.push("b")
+    assert s.pop() == .Some("b")
+    assert s.pop() == .Some("a")
+}
+
+test "an empty stack gives nothing" {
+    let s: Stack<u64> = Stack.new()
+    assert s.pop() == .None
+    s.push(7)
+    assert s.pop() == .Some(7)
+    assert s.pop() == .None
+    assert s.size() == 0
+}

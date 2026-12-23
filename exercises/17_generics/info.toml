@@ -1,0 +1,49 @@
+title = "Generics and traits"
+
+[[exercises]]
+name = "generics1"
+expect = "type_mismatch"
+hint = '''
+`pick` only accepts text, but `sooner` gives it numbers.
+Put `<T>` after the function name and use `T` in place of `str` everywhere it appears.
+'''
+
+[[exercises]]
+name = "generics2"
+expect = "trait_impl"
+hint = '''
+`==` doesn't work for every type, so a bare `T` can't use it.
+Ask for it in the bound: write `T: Eq` inside the angle brackets.
+'''
+
+[[exercises]]
+name = "generics3"
+expect = "test"
+hint = '''
+Read the first test: which item should `pop` give back after pushing 1, 2 and 3?
+`remove(0)` takes from the front of the list. Which end does `push` add to, and which function takes from that end?
+'''
+
+[[exercises]]
+name = "generics4"
+expect = "trait_impl"
+hint = '''
+`paint<T: Area>` only takes types that implement `Area`. `Square` does, and `Triangle` doesn't.
+Write an `impl Area for Triangle { .. }` block, shaped like the one for `Square`. A triangle is half of base times height.
+'''
+
+[[exercises]]
+name = "generics5"
+expect = "trait_impl"
+hint = '''
+Sorting needs `Ord` and `==` needs `Eq`, on `Card` and on every field type it contains.
+Put `@derive(..)` on the line above each type. `Suit` is an enum, and `Card` holds one.
+'''
+
+[[exercises]]
+name = "generics6"
+expect = "type_mismatch"
+hint = '''
+The compiler complains that the impls are missing `quote`. Don't add it to each impl.
+Instead, give `quote` a body inside the trait itself: it is the cost plus 5, and you reach `cost` as `Shipping.cost(s, km)`.
+'''

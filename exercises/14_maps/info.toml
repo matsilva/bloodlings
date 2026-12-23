@@ -1,0 +1,44 @@
+# Bloodlings module metadata. `expect` is how the starting code fails:
+# `test` (it compiles, a test fails) or the name of the one compiler error.
+title = "Maps and sets"
+
+[[exercises]]
+name = "maps1"
+expect = "type_mismatch"
+hint = '''
+`lookup` can't promise a number, because the key may be missing: it returns an `Option<u64>`.
+The function must return a `u64`. Which operator gives an `Option` a fallback value?
+'''
+
+[[exercises]]
+name = "maps2"
+expect = "test"
+hint = '''
+`insert` replaces the old value. The starter already has the count so far in `so_far`,
+but it never uses it. What should the new count be?
+'''
+
+[[exercises]]
+name = "maps3"
+expect = "test"
+hint = '''
+Walk through `["a", "b"]` by hand. When the loop reaches `"a"` for the first time, has
+`"a"` been seen before? Ask the question before you add the word to the set.
+'''
+
+[[exercises]]
+name = "maps4"
+expect = "test"
+hint = '''
+`restock` has an empty body, so nothing is removed. Use `stock.remove(...)`, which takes a key. It returns an `Option`; `let _ = ...` ignores it.
+Because `stock` is a `mut` parameter, the change is visible to the caller.
+'''
+
+[[exercises]]
+name = "maps5"
+expect = "test"
+hint = '''
+The second loop goes through the words in text order. Keep the best word and its count so far,
+and only replace them when the current word's count is strictly greater. That keeps the first
+word of a tie.
+'''

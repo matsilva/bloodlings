@@ -1,0 +1,65 @@
+title = "Handling failures"
+
+[[exercises]]
+name = "failures1"
+expect = "unhandled_failure"
+hint = '''
+The compiler says one `fail` isn't listed. Which one?
+The `fails { ... }` row must name every failure the body can raise: separate them with commas.
+'''
+
+[[exercises]]
+name = "failures2"
+expect = "unhandled_failure"
+hint = '''
+`parse_die` can fail, and `add_dice` doesn't deal with that yet.
+Put `?` after each call that can fail: on success you get the number, on failure `add_dice` ends too.
+'''
+
+[[exercises]]
+name = "failures3"
+expect = "test"
+hint = '''
+The `??` already gives a fallback. Which value does it fall back to?
+Check what the tests say about text that isn't a number.
+'''
+
+[[exercises]]
+name = "failures4"
+expect = "non_exhaustive_match"
+hint = '''
+`check_name` can fail with two different types. The `catch` has a branch for only one.
+Add a second branch, like the first one, that builds the message from the `by` field.
+'''
+
+[[exercises]]
+name = "failures5"
+expect = "test"
+hint = '''
+Read the last test: when the account is frozen and the money is too little, which answer should win?
+Checks run top to bottom, and the first `fail` ends the function.
+'''
+
+[[exercises]]
+name = "failures6"
+expect = "test"
+hint = '''
+`let r = try seat(s)` already gives a `Result` that is either ok or an error, but nothing looks at it.
+Ask `r.is_ok()` and count into `good` or `bad` with an `if`.
+'''
+
+[[exercises]]
+name = "failures7"
+expect = "test"
+hint = '''
+`defer` runs when the function ends, even through `?`.
+Place `defer log.push("close")` right after the line that pushes "open", and remove the later push.
+'''
+
+[[exercises]]
+name = "failures8"
+expect = "test"
+hint = '''
+Each problem needs its own `reason`. Parse failures can be caught with `_ => fail Config { ... }`.
+Check `n == 0` and `n > 65535` separately, each with its own message from the tests.
+'''
