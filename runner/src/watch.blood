@@ -73,7 +73,7 @@ pub fn watch(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std.sys
                     } else if c == 'r' {
                         o = judge_current(e, mut prog)?
                     } else if c == 'n' {
-                        if !prog.is_done(e.name) {
+                        if !o.passed() {
                             note = "Finish this exercise first: save it once it compiles and its tests pass. Press h for a hint."
                         } else if next_pending(course, prog, e.name) is .Some(next) {
                             prog.current = next.clone()
@@ -108,10 +108,16 @@ pub fn watch(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std.sys
                         emit("\n${p.yellow("Reset ${e.path()} to its starting code? Your changes will be lost. (y/N)")}")
                         let answer = read_key(mut poller, mut events, mut buf, .None)?
                         if answer == Key.Char('y') {
-                            reset_file(e)?
-                            o = judge_current(e, mut prog)?
-                            seen = modified(e.path())
-                            note = "${e.path()} is back to its starting code."
+                            let reset = try reset_file(e)
+                            if reset is .Err(Trouble { message }) {
+                                note = message.clone()
+                            } else {
+                                prog.unmark(e.name)
+                                save_progress(prog)?
+                                o = judge_current(e, mut prog)?
+                                seen = modified(e.path())
+                                note = "${e.path()} is back to its starting code."
+                            }
                         }
                     }
                 }

@@ -31,3 +31,10 @@ test "next_pending skips finished exercises and wraps around" {
     assert next_pending(c, p, "b1") == .None
     assert done_count(c, p) == 3
 }
+
+test "unmark forgets a finished exercise" {
+    let p = Progress { current: "a1", done: ["a1", "b1"] }
+    p.unmark("a1")
+    assert p.done == ["b1"]
+    assert !p.is_done("a1")
+}

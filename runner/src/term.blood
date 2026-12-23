@@ -61,14 +61,29 @@ pub enum Key {
 }
 
 /// Reads one key from standard input, or `.Nothing` after `timeout_ns`. `.None` waits for ever.
-pub fn read_key(mut poller: std.sys.Poller, mut events: Vec<std.sys.PollEvent>, mut buf: std.bytes.Bytes, timeout_ns: Option<u64>) -> Key needs { std.sys.Poll, std.sys.Stdio } fails { std.sys.IoError } {
-    events.clear()
-    let ready = std.sys.Poll.wait(mut poller, mut events, timeout_ns)?
-    if ready == 0 { return .Nothing }
-    buf.clear()
-    let got = std.sys.Stdio.read_in(mut buf)?
-    if got == 0 { return .Quit }
-    key_of(buf.view_of())
+/// `pending` holds bytes that were read but not used yet: keys typed while the runner was busy
+/// arrive together, and each call takes only the first one.
+pub fn read_key(mut poller: std.sys.Poller, mut events: Vec<std.sys.PollEvent>, mut pending: std.bytes.Bytes, timeout_ns: Option<u64>) -> Key needs { std.sys.Poll, std.sys.Stdio } fails { std.sys.IoError } {
+    if pending.len() == 0 {
+        events.clear()
+        let ready = std.sys.Poll.wait(mut poller, mut events, timeout_ns)?
+        if ready == 0 { return .Nothing }
+        let got = std.sys.Stdio.read_in(mut pending)?
+        if got == 0 { return .Quit }
+    }
+    let used = key_len(pending.view_of())
+    let k = key_of(pending.view_of()[..used])
+    let rest = std.bytes.Bytes.new()
+    rest.push_bytes(pending.view_of()[used..])
+    pending.clear()
+    pending.push_bytes(rest.view_of())
+    k
+}
+
+/// How many bytes the first key in `b` takes: 3 for an arrow key's escape sequence, else 1.
+pub fn key_len(b: [u8]) -> u64 {
+    if b.len() >= 3 && b[0] == 27 && (b[1] == '[' || b[1] == 'O') { return 3 }
+    if b.len() == 0 { 0 } else { 1 }
 }
 
 pub fn key_of(b: [u8]) -> Key {

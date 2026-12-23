@@ -65,7 +65,7 @@ priv fn dispatch(p: Paint) -> u8 needs { std.sys.Host } fails { Trouble } {
     if command == "list" { return cmd_list(course, prog, p) }
     if command == "run" { return cmd_run(course, mut prog, name, p)? }
     if command == "hint" { return cmd_hint(course, prog, name, p)? }
-    if command == "reset" { return cmd_reset(course, name, p)? }
+    if command == "reset" { return cmd_reset(course, mut prog, name, p)? }
     if command == "check" { return cmd_check(course, mut prog, p)? }
     fail Trouble { message: "Unknown command `$command`. Run `./bloodlings help` to see the commands." }
 }

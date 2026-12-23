@@ -40,7 +40,7 @@ pub fn cmd_verify(course: Course, filters: Vec<str>, show: bool, p: Paint) -> u8
 
     // Problems that need no compiler.
     let statics: Vec<Vec<str>> = []
-    let jobs: Vec<Job> = []
+    let sources: Vec<Source> = []
     let readmes: Vec<str> = []
     for e in picked {
         let problems: Vec<str> = []
@@ -64,13 +64,13 @@ pub fn cmd_verify(course: Course, filters: Vec<str>, show: bool, p: Paint) -> u8
         if a is .Some(t) && !t.contains("test \"") { problems.push("$start has no test below the marker") }
         if !start_code.contains("namespace exercise") { problems.push("$start should be in `namespace exercise`") }
         statics.push(move problems)
-        let base = ".bloodlings/verify/${e.name}"
-        if exists(start) { jobs.push(prepare(e.name, start, start, "$base/start")?) } else { jobs.push(Job { shown_path: start.clone(), name: e.name.clone(), work: "$base/start" }) }
-        if exists(solution) { jobs.push(prepare(e.name, solution, solution, "$base/solution")?) } else { jobs.push(Job { shown_path: solution.clone(), name: e.name.clone(), work: "$base/solution" }) }
+        sources.push(Source { name: e.name.clone(), path: start.clone(), shown: start.clone() })
+        sources.push(Source { name: e.name.clone(), path: solution.clone(), shown: solution.clone() })
     }
 
     say("Verifying ${picked.len()} exercises with ${blood_program()}...\n\n")
-    let outcomes = judge_all(jobs, 8)?
+    // Each exercise's starter and solution are judged side by side.
+    let outcomes = judge_sources(sources, ".bloodlings/verify", 2 * PARALLEL)?
     let good: u64 = 0
     for i in 0..picked.len() {
         let e = picked[i].clone()

@@ -44,3 +44,10 @@ test "key_of understands letters, arrows and control keys" {
     assert key_of([3]) == Key.Quit
     assert key_of(b"\r") == Key.Enter
 }
+
+test "key_len splits keys that arrive together" {
+    let typed: Vec<u8> = [27, '[', 'B', 'x', 'y']
+    assert key_len(typed) == 3
+    assert key_len(typed.view_of()[3..]) == 1
+    assert key_len([]) == 0
+}

@@ -67,6 +67,13 @@ pub fn prepare(name: str, source: str, shown_path: str, work: str) -> Job needs 
         if !same { std.sys.write_text(manifest, EXERCISE_PACKAGE)? }
         let code = std.sys.Fs.read_text(source)?
         let target = "$work/$name.blood"
+        // The folder is reused for other exercises: only this one may be in the package.
+        for entry in std.sys.Fs.list(work)? {
+            let file = "$work/${entry.name}"
+            if entry.kind is .File && entry.name.ends_with(".blood") && entry.name != "package.blood" && file != target {
+                std.sys.Fs.remove(file)?
+            }
+        }
         let old = if std.sys.Fs.exists(target)? { std.sys.Fs.read_text(target)? } else { "" }
         // Leave an unchanged file alone, so that Blood can reuse what it knows about it.
         if old != code || old.is_empty() { std.sys.write_text(target, code)? }
@@ -106,7 +113,48 @@ pub fn judge(job: Job) -> Outcome needs { std.sys.Process, std.sys.Env } fails {
     test_outcome(job, tested)
 }
 
-/// Judges many exercises at once, `width` at a time. The outcomes are in the order of `jobs`.
+/// A file to judge: an exercise or a solution.
+pub struct Source {
+    pub name: str
+    /// Where the file is.
+    pub path: str
+    /// The path to show in reports.
+    pub shown: str
+}
+
+/// Judges many files, `width` at a time, in the scratch folders `base/slot0` to
+/// `base/slot{width - 1}`. Reusing a few folders keeps the disk use small. The outcomes are in
+/// the order of `sources`; a missing file fails.
+pub fn judge_sources(sources: Vec<Source>, base: str, width: u64) -> Vec<Outcome> needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { Trouble } {
+    let w = if width == 0 { 1 } else { width }
+    let outcomes: Vec<Outcome> = []
+    let start: u64 = 0
+    while start < sources.len() {
+        let end = std.num.min(start + w, sources.len())
+        let jobs: Vec<Job> = []
+        let at: Vec<u64> = []
+        let chunk: Vec<Option<Outcome>> = []
+        for i in start..end {
+            let src = sources[i].clone()
+            let exists = std.sys.Fs.exists(src.path) ?? false
+            if exists {
+                jobs.push(prepare(src.name, src.path, src.shown, "$base/slot${i - start}")?)
+                at.push(i - start)
+                chunk.push(.None)
+            } else {
+                chunk.push(.Some(Outcome.Failed { report: "`${src.shown}` is missing." }))
+            }
+        }
+        let judged = judge_all(jobs, w)?
+        for k in 0..at.len() { chunk[at[k]] = .Some(judged[k].clone()) }
+        for o in move chunk { outcomes.push(o ?? Outcome.Failed { report: "Blood gave no answer." }) }
+        start = end
+    }
+    outcomes
+}
+
+/// Judges prepared jobs at once, `width` at a time. The outcomes are in the order of `jobs`.
+/// Every job must have a scratch folder of its own.
 pub fn judge_all(jobs: Vec<Job>, width: u64) -> Vec<Outcome> needs { std.sys.Process, std.sys.Env } fails { Trouble } {
     let checks: Vec<std.sys.Command> = [check_command(j) for j in jobs]
     let checked = std.sys.run_batch(checks, width) catch {

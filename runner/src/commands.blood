@@ -1,12 +1,18 @@
 namespace bloodlings
 
-/// The scratch folder where the learner's copy of an exercise is compiled.
-pub fn work_dir(e: Exercise) -> str { ".bloodlings/build/${e.name}" }
+/// The scratch folder where the learner's copy of the current exercise is compiled.
+pub const WORK_DIR: str = ".bloodlings/build/current"
+
+/// The scratch folders for checking every exercise: `slot0`, `slot1`, ...
+pub const CHECK_DIR: str = ".bloodlings/build"
+
+/// How many exercises are judged at the same time.
+pub const PARALLEL: u64 = 4
 
 /// Compiles the learner's copy of `e` and runs its tests.
 pub fn run_exercise(e: Exercise) -> Outcome needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { Trouble } {
     let path = e.path()
-    let job = prepare(e.name, path, path, work_dir(e))?
+    let job = prepare(e.name, path, path, WORK_DIR)?
     judge(job)?
 }
 
@@ -98,11 +104,13 @@ pub fn list_row(course: Course, prog: Progress, p: Paint, i: u64, highlight: boo
 }
 
 /// `bloodlings reset NAME`: puts back the starting code with git.
-pub fn cmd_reset(course: Course, name: Option<str>, p: Paint) -> u8 needs { std.sys.Process, std.sys.Stdio } fails { Trouble } {
+pub fn cmd_reset(course: Course, mut prog: Progress, name: Option<str>, p: Paint) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { Trouble } {
     let Some(n) = name else { fail Trouble { message: "Say which exercise to reset: `./bloodlings reset NAME`." } }
     let i = course.find(n) ?? { fail Trouble { message: "There is no exercise called `$n`. `./bloodlings list` shows them all." } }
     let e = course.exercises[i].clone()
     reset_file(e)?
+    prog.unmark(e.name)
+    save_progress(prog)?
     say("${p.green("✓")} ${e.path()} is back to its starting code.\n")
     0
 }
@@ -138,12 +146,8 @@ pub fn cmd_check(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std
 
 /// Runs every exercise, makes `done` hold exactly the ones that pass and returns how many do.
 pub fn check_all(course: Course, mut prog: Progress) -> u64 needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { Trouble } {
-    let jobs: Vec<Job> = []
-    for e in course.exercises {
-        let path = e.path()
-        jobs.push(prepare(e.name, path, path, work_dir(e))?)
-    }
-    let outcomes = judge_all(jobs, 8)?
+    let sources: Vec<Source> = [Source { name: e.name.clone(), path: e.path(), shown: e.path() } for e in course.exercises]
+    let outcomes = judge_sources(sources, CHECK_DIR, PARALLEL)?
     prog.done.clear()
     let passed: u64 = 0
     for i in 0..course.exercises.len() {

@@ -52,6 +52,11 @@ pub fn save_progress(p: Progress) needs { std.sys.Fs } fails { Trouble } {
 
 pub fn Progress.is_done(p: Progress, name: str) -> bool { p.done.contains(name) }
 
+/// Forgets that `name` was done, after its starting code was put back.
+pub fn Progress.unmark(mut p: Progress, name: str) {
+    p.done.retain { n => n != name }
+}
+
 pub fn Progress.mark_done(mut p: Progress, name: str) {
     if !p.done.contains(name) { p.done.push(name.clone()) }
 }
