@@ -281,6 +281,8 @@ pub fn clean(job: Job, text: str) -> str {
         kept.push(line.replace("${job.name}.blood:", "${job.shown_path}:"))
     }
     // Drop trailing blank lines.
-    while kept.len() > 0 && kept[kept.len() - 1].trim().is_empty() { let _ = kept.pop() catch { NotFound { .. } => "" } }
+    let keep = kept.len()
+    while keep > 0 && kept[keep - 1].trim().is_empty() { keep -= 1 }
+    kept.truncate(keep)
     std.text.join(kept, "\n")
 }

@@ -1,0 +1,52 @@
+namespace bloodlings
+
+test "the vial fills to an eighth of a cell" {
+    let p = Paint.plain()
+    assert vial(p, 0, 10, 10) == "▕░░░░░░░░░░▏"
+    assert vial(p, 10, 10, 10) == "▕██████████▏"
+    assert vial(p, 1, 16, 10) == "▕▋░░░░░░░░░▏"
+    assert progress_bar(p, 5, 10, 10) == "Progress ▕█████░░░░░▏ 5/10 (50%)"
+}
+
+test "an empty course draws an empty vial" {
+    assert vial(Paint.plain(), 0, 0, 10) == "▕░░░░░░░░░░▏"
+}
+
+test "pips mark done, current and pending exercises" {
+    assert pips(Paint.plain(), [true, false, false], .Some(1)) == "●◉○"
+}
+
+test "seconds rounds to a tenth" {
+    assert seconds(840_000_000) == "0.8s"
+    assert seconds(12_960_000_000) == "13.0s"
+}
+
+test "the field guide knows Blood's diagnostics" {
+    let Some((when, fix)) = field_guide("use_after_move") else { assert false; return }
+    assert when == "a value used after it was moved"
+    assert fix == "move it once, or copy before the move"
+    assert field_guide("no_such_code").is_none()
+    // The table is a raw string: a `$` in it stays a `$`.
+    let Some((hole, _)) = field_guide("typed_hole") else { assert false; return }
+    assert hole.contains("`$$name`")
+}
+
+test "a typed hole's card shows the wanted type and the locals" {
+    let report = "[check] rejected typed_hole: $$h0 : str\n  borrow item : str\n  borrow qty : u64 (exercise.receipt) at x.blood:25:5 (expr 0)\n  --> x.blood:25:5"
+    let Some((wanted, locals)) = typed_hole(report) else { assert false; return }
+    assert wanted == "str"
+    assert locals == ["item: str", "qty: u64"]
+    let card = refusal_cards(Paint.plain(), ["typed_hole"], report)
+    assert card.contains("Blood wants a value of type str here")
+    assert card.contains("In scope: item: str, qty: u64")
+}
+
+test "a hole with no locals still has a type" {
+    let Some((wanted, locals)) = typed_hole("[check] rejected typed_hole: $$h0 : Vec<u64> (exercise.f) at x.blood:2:5") else { assert false; return }
+    assert wanted == "Vec<u64>"
+    assert locals.is_empty()
+}
+
+test "unknown errors get no card" {
+    assert refusal_cards(Paint.plain(), ["mystery"], "") == ""
+}

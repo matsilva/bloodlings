@@ -2,14 +2,22 @@ namespace bloodlings
 
 pub const ESC: str = "\u{1b}"
 
-/// Colors and styles, or plain text when `NO_COLOR` is set.
+/// Colors and styles, or plain text when `NO_COLOR` is set. `rich` terminals get Blood's
+/// crimson from the 256-color palette; the others get plain red.
 @derive(Copy, Eq)
-pub struct Paint { pub on: bool }
+pub struct Paint { pub on: bool, pub rich: bool }
 
 pub fn Paint.detect() -> Paint needs { std.sys.Env } {
     let off = std.sys.Env.var("NO_COLOR") is .Some(v) && !v.is_empty()
-    Paint { on: !off }
+    if off { return Paint.plain() }
+    let term = std.sys.Env.var("TERM") ?? ""
+    let truecolor = std.sys.Env.var("COLORTERM") is .Some(c) && !c.is_empty()
+    let rich = truecolor || term.contains("256color")
+    Paint { on: true, rich }
 }
+
+/// No color at all: for tests and pipes.
+pub fn Paint.plain() -> Paint { Paint { on: false, rich: false } }
 
 pub fn Paint.wrap(p: Paint, code: str, s: str) -> str {
     if p.on { "$ESC[${code}m$s$ESC[0m" } else { s.clone() }
@@ -22,24 +30,59 @@ pub fn Paint.green(p: Paint, s: str) -> str { p.wrap("32", s) }
 pub fn Paint.yellow(p: Paint, s: str) -> str { p.wrap("33", s) }
 pub fn Paint.cyan(p: Paint, s: str) -> str { p.wrap("36", s) }
 pub fn Paint.inverse(p: Paint, s: str) -> str { p.wrap("7", s) }
+/// Fresh blood: the course's accent color.
+pub fn Paint.blood(p: Paint, s: str) -> str { p.wrap(if p.rich { "38;5;160" } else { "31" }, s) }
+/// Bright arterial red, for the finale and headings.
+pub fn Paint.artery(p: Paint, s: str) -> str { p.wrap(if p.rich { "38;5;196" } else { "1;31" }, s) }
+/// Dried blood: the empty part of the vial.
+pub fn Paint.clot(p: Paint, s: str) -> str { p.wrap(if p.rich { "38;5;52" } else { "2" }, s) }
+/// One shade of the finale's gradient, 0 (brightest) to 3.
+pub fn Paint.shade(p: Paint, level: u64, s: str) -> str {
+    if !p.rich { return p.artery(s) }
+    let code = if level == 0 { "1;38;5;196" } else if level == 1 { "1;38;5;160" } else if level == 2 { "1;38;5;124" } else { "1;38;5;88" }
+    p.wrap(code, s)
+}
 
 /// Writes to standard output and ignores a closed pipe.
 pub fn say(s: str) needs { std.sys.Stdio } {
     let _ = try std.sys.Stdio.write_out(s)
 }
 
-/// `Progress: [=======>------] 12/96`, `width` characters between the brackets.
+/// `Progress ▕██████▍░░░░░░░▏ 12/96 (12%)`: a vial that fills with blood, `width` cells wide,
+/// drawn to an eighth of a cell.
 pub fn progress_bar(p: Paint, done: u64, total: u64, width: u64) -> str {
+    "Progress ${vial(p, done, total, width)} $done/$total (${percent(done, total)}%)"
+}
+
+pub fn vial(p: Paint, done: u64, total: u64, width: u64) -> str {
     let w = if width < 10 { 10 } else { width }
-    let filled = if total == 0 { 0 } else { done * w / total }
-    let bar = ""
-    if filled > 0 {
-        let head = if done == total { "=" } else { ">" }
-        bar.push(p.green("${std.text.repeat("=", filled - 1)}$head"))
+    let eighths = if total == 0 { 0 } else { std.num.min(done, total) * w * 8 / total }
+    let full = eighths / 8
+    let part = eighths % 8
+    let parts: Vec<str> = ["", "▏", "▎", "▍", "▌", "▋", "▊", "▉"]
+    let blood = std.text.repeat("█", full)
+    blood.push(parts[part])
+    let used = if part > 0 { full + 1 } else { full }
+    "▕${p.blood(blood)}${p.clot(std.text.repeat("░", w - used))}▏"
+}
+
+pub fn percent(done: u64, total: u64) -> u64 { if total == 0 { 0 } else { done * 100 / total } }
+
+/// One pip per exercise: `●` done, `◉` the current one, `○` still to do.
+pub fn pips(p: Paint, done: Vec<bool>, current: Option<u64>) -> str {
+    let out = ""
+    for i in 0..done.len() {
+        if current == .Some(i) { out.push(p.bold(p.artery("◉"))) }
+        else if done[i] { out.push(p.blood("●")) }
+        else { out.push(p.clot("○")) }
     }
-    if w > filled { bar.push(p.red(std.text.repeat("-", w - filled))) }
-    let pct = if total == 0 { 0 } else { done * 100 / total }
-    "Progress: [$bar] $done/$total ($pct%)"
+    out
+}
+
+/// Seconds with one decimal, such as `0.8s`.
+pub fn seconds(ns: u64) -> str {
+    let tenths = (ns + 50_000_000) / 100_000_000
+    "${tenths / 10}.${tenths % 10}s"
 }
 
 /// Pads `s` with spaces up to `width` bytes.

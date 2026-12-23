@@ -18,6 +18,26 @@ priv fn clear_screen() needs { std.sys.Stdio } {
     say("$ESC[H$ESC[2J$ESC[3J")
 }
 
+/// Replaces the prompt line with a note that Blood is at work, until the next frame is drawn.
+priv fn busy(p: Paint, what: str) needs { std.sys.Stdio } {
+    say("\r$ESC[2K${p.blood("◐")} ${p.dim(what)}")
+}
+
+/// The terminal's window title, such as `bloodlings · ownership4 ✗`.
+priv fn set_title(e: Exercise, o: Outcome) needs { std.sys.Stdio } {
+    let mark = if o.passed() { "✓" } else { "✗" }
+    say("$ESC]0;bloodlings · ${e.name} $mark\u{7}")
+}
+
+/// Runs the current exercise and records how long Blood took in `took`.
+priv fn timed(e: Exercise, mut prog: Progress, p: Paint, mut took: u64) -> Outcome needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock } fails { Trouble } {
+    busy(p, "Blood is checking ${e.name}...")
+    let start = std.sys.Clock.now()
+    let o = judge_current(e, mut prog)?
+    took = std.sys.Clock.now() - start
+    o
+}
+
 /// `bloodlings` with no command: runs the current exercise every time it is saved.
 pub fn watch(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std.sys.Host } fails { Trouble } {
     let stdin: std.os.Fd = std.os.from_raw(0i32)
@@ -25,9 +45,11 @@ pub fn watch(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std.sys
     let saved = std.sys.Tty.raw_mode(stdin) catch {
         std.sys.IoError { .. } => fail Trouble { message: "Watch mode needs a terminal. Use `./bloodlings run` to run the current exercise once." },
     }
+    // Save the window title (xterm's title stack) and put it back when watch mode ends.
+    say("$ESC[22;0t")
     defer {
         let _ = try std.sys.Tty.restore(stdin, saved)
-        say("$ESC[?25h\n")
+        say("$ESC[23;0t$ESC[?25h\n")
     }
     try {
         let poller = std.sys.Poll.open()?
@@ -36,8 +58,9 @@ pub fn watch(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std.sys
         let buf = std.bytes.Bytes.with_capacity(64)
         let show_hint = false
         let note = ""
+        let took: u64 = 0
         let e = pick(course, prog, .None)?
-        let o = judge_current(e, mut prog)?
+        let o = timed(e, mut prog, p, mut took)?
         let seen = modified(e.path())
         let running = true
         let dirty = true
@@ -51,7 +74,8 @@ pub fn watch(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std.sys
             }
             if dirty {
                 clear_screen()
-                emit(frame(course, prog, e, o, show_hint, note, p, cols))
+                emit(frame(course, prog, e, o, show_hint, note, p, cols, took))
+                set_title(e, o)
                 note = ""
                 dirty = false
             }
@@ -62,7 +86,7 @@ pub fn watch(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std.sys
                     let now = modified(e.path())
                     if now == seen { continue }
                     seen = now
-                    o = judge_current(e, mut prog)?
+                    o = timed(e, mut prog, p, mut took)?
                     dirty = true
                 }
                 .Char(c) => {
@@ -71,7 +95,7 @@ pub fn watch(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std.sys
                     } else if c == 'h' {
                         show_hint = !show_hint
                     } else if c == 'r' {
-                        o = judge_current(e, mut prog)?
+                        o = timed(e, mut prog, p, mut took)?
                     } else if c == 'n' {
                         if !o.passed() {
                             note = "Finish this exercise first: save it once it compiles and its tests pass. Press h for a hint."
@@ -80,7 +104,7 @@ pub fn watch(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std.sys
                             save_progress(prog)?
                             e = pick(course, prog, .None)?
                             show_hint = false
-                            o = judge_current(e, mut prog)?
+                            o = timed(e, mut prog, p, mut took)?
                             seen = modified(e.path())
                         } else {
                             clear_screen()
@@ -93,15 +117,15 @@ pub fn watch(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std.sys
                             save_progress(prog)?
                             e = pick(course, prog, .None)?
                             show_hint = false
-                            o = judge_current(e, mut prog)?
+                            o = timed(e, mut prog, p, mut took)?
                             seen = modified(e.path())
                         }
                     } else if c == 'c' {
                         clear_screen()
                         emit("Checking all ${course.exercises.len()} exercises...\n")
-                        let passed = check_all(course, mut prog)?
+                        let passed = check_all(course, mut prog, p, true)?
                         e = pick(course, prog, .None)?
-                        o = judge_current(e, mut prog)?
+                        o = timed(e, mut prog, p, mut took)?
                         seen = modified(e.path())
                         note = "Checked every exercise: $passed of ${course.exercises.len()} pass."
                     } else if c == 'x' {
@@ -114,7 +138,7 @@ pub fn watch(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std.sys
                             } else {
                                 prog.unmark(e.name)
                                 save_progress(prog)?
-                                o = judge_current(e, mut prog)?
+                                o = timed(e, mut prog, p, mut took)?
                                 seen = modified(e.path())
                                 note = "${e.path()} is back to its starting code."
                             }
@@ -159,8 +183,12 @@ priv fn rows_of(fd: std.os.Fd) -> u64 needs { std.sys.Tty } {
 }
 
 /// One screen of watch mode.
-pub fn frame(course: Course, prog: Progress, e: Exercise, o: Outcome, show_hint: bool, note: str, p: Paint, cols: u64) -> str {
+pub fn frame(course: Course, prog: Progress, e: Exercise, o: Outcome, show_hint: bool, note: str, p: Paint, cols: u64, took: u64) -> str {
     let out = render_outcome(p, e, o)
+    let (marks, module_done, module_total) = module_pips(course, prog, p, e.dir, .Some(e.name.clone()))
+    if o.passed() && module_done == module_total {
+        out.push(p.blood(p.bold("◆ ${e.module} complete: all $module_total exercises in ${e.dir} pass.\n")))
+    }
     if o.passed() {
         if next_pending(course, prog, e.name).is_some() {
             out.push("When you're done experimenting, press ${p.bold("n")} for the next exercise.\n")
@@ -176,9 +204,11 @@ pub fn frame(course: Course, prog: Progress, e: Exercise, o: Outcome, show_hint:
         out.push("\n${p.yellow(note)}\n")
     }
     let total = course.exercises.len()
-    let bar_width = if cols > 40 { std.num.min(cols - 34, 60) } else { 10 }
+    let bar_width = if cols > 40 { std.num.min(cols - 30, 60) } else { 10 }
     out.push("\n${progress_bar(p, done_count(course, prog), total, bar_width)}\n")
-    out.push("Current exercise: ${p.bold(e.path())}\n")
+    out.push("Module   ${p.bold(e.module)} $marks ${p.dim("$module_done/$module_total")}\n")
+    let verdict = if o.passed() { p.green("✓") } else { p.red("✗") }
+    out.push("Current  ${p.bold(e.path())} $verdict ${p.dim("in ${seconds(took)}")}\n")
     let keys: Vec<str> = [
         "${p.bold("h")}:hint",
         "${p.bold("l")}:list",
@@ -196,16 +226,24 @@ pub fn frame(course: Course, prog: Progress, e: Exercise, o: Outcome, show_hint:
 /// The screen after the last exercise.
 pub fn finale(course: Course, prog: Progress, p: Paint) -> str {
     let out = "\n"
-    out.push(p.red(p.bold("  ▄▄▄▄  ▄     ▄▄▄▄  ▄▄▄▄  ▄▄▄   ▄     ▄  ▄   ▄  ▄▄▄▄  ▄▄▄▄\n")))
-    out.push(p.red(p.bold("  █▄▄▀  █     █  █  █  █  █  █  █     █  █▀▄ █  █ ▄▄  ▀▄▄ \n")))
-    out.push(p.red(p.bold("  █▄▄▀  █▄▄▄  █▄▄█  █▄▄█  █▄▄▀  █▄▄▄  █  █  ▀█  █▄▄█  ▄▄▄▀\n")))
+    out.push(p.shade(0, "  ▄▄▄▄  ▄     ▄▄▄▄  ▄▄▄▄  ▄▄▄   ▄     ▄  ▄   ▄  ▄▄▄▄  ▄▄▄▄\n"))
+    out.push(p.shade(1, "  █▄▄▀  █     █  █  █  █  █  █  █     █  █▀▄ █  █ ▄▄  ▀▄▄ \n"))
+    out.push(p.shade(2, "  █▄▄▀  █▄▄▄  █▄▄█  █▄▄█  █▄▄▀  █▄▄▄  █  █  ▀█  █▄▄█  ▄▄▄▀\n"))
+    out.push(p.shade(3, "     ▀        ▀            ▀           ▀       ▀         \n"))
     out.push("\n")
-    out.push(p.bold("You finished all ${done_count(course, prog)} exercises. You can write Blood now.\n\n"))
+    out.push(p.bold("You finished all ${done_count(course, prog)} exercises. You can write Blood now.\n"))
+    let refusals: Vec<str> = []
+    let modules: Vec<str> = []
+    for e in course.exercises {
+        if e.expect != "test" && !refusals.contains(e.expect) { refusals.push(e.expect.clone()) }
+        if !modules.contains(e.dir) { modules.push(e.dir.clone()) }
+    }
+    out.push(p.dim("${modules.len()} modules, and ${refusals.len()} of Blood's refusals met by name.\n\n"))
     out.push("Where to go next:\n")
-    out.push("  • Read Blood's guides:   blood guide list\n")
-    out.push("  • Start a project:       blood new my_app && cd my_app && blood test\n")
-    out.push("  • Explore the examples:  https://github.com/anomalyco/blood/tree/main/examples\n")
-    out.push("  • Keep learning online:  https://bloodletter.vibes.dev/\n\n")
+    out.push("  ${p.blood("•")} Read Blood's guides:   blood guide list\n")
+    out.push("  ${p.blood("•")} Start a project:       blood new my_app && cd my_app && blood test\n")
+    out.push("  ${p.blood("•")} Explore the examples:  https://github.com/anomalyco/blood/tree/main/examples\n")
+    out.push("  ${p.blood("•")} Keep learning online:  https://bloodletter.vibes.dev/\n\n")
     out.push("Press any key to go back.")
     out
 }

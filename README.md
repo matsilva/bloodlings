@@ -51,18 +51,48 @@ first exercise. Open that file in your editor, fix it and save: the runner compi
 its tests every time you save.
 
 ```text
-exercise.you are ready (depth 0, Direct) vm
-  fail cases=1: assertion_failed
+[access] rejected use_after_move: use of moved value `letter` (moved at expr 3) ...
+  --> exercises/10_ownership/ownership3.blood:21:18
+   |
+21 |     "posted to ${letter.to}"
 
-✗ intro1 compiles, but its tests don't pass yet.
+✗ ownership3 doesn't compile yet (use_after_move).
 
-Progress: [------------------------------------------] 0/117 (0%)
-Current exercise: exercises/00_intro/intro1.blood
+  ┃ use_after_move · a value used after it was moved
+  ┃ Fix: move it once, or copy before the move
+
+Progress ▕▊░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▏ 2/117 (1%)
+Module   Ownership ●●◉○○○○○○○○○ 2/12
+Current  exercises/10_ownership/ownership3.blood ✗ in 0.3s
 h:hint / l:list / c:check all / x:reset / q:quit ?
 ```
 
 When an exercise passes, press `n` to go to the next one. Your progress is saved in
 `.bloodlings-state.txt`, so you can quit at any time and pick up where you left off.
+
+What the screen shows:
+
+- **Blood's report, then a field-guide card.** Every Blood error has a name, and the card under
+  the report says, in Blood's own words, when that error is raised and how to fix it. The table
+  comes from the toolchain's list of diagnostics.
+- **Typed holes explained.** The quizzes start from a hole such as `?1: str`. When Blood stops
+  there, the card shows the type it wants and every name in scope that you could use:
+
+  ```text
+    ┃ typed_hole · Blood wants a value of type str here
+    ┃ In scope: item: str, unit_cents: u64, qty: u64
+  ```
+
+- **A vial that fills** as you finish exercises, drawn to an eighth of a cell, and one pip per
+  exercise in the current module: `●` done, `◉` where you are, `○` still to do. Finishing a
+  module's last exercise says so.
+- **How long Blood took** for each run, and a `◐ Blood is checking...` note while it works.
+- **The terminal's title** shows the current exercise and `✓` or `✗`, so you can see the result
+  from your editor. Your old title comes back when you quit.
+
+Colors use Blood's crimson on terminals with 256 colors (`COLORTERM` set, or a `TERM` ending in
+`256color`) and plain red elsewhere. Set `NO_COLOR=1` for no colors at all. `check` draws a live
+progress bar only when its output is a terminal, so logs and CI output stay clean.
 
 ## Watch mode keys
 
@@ -183,7 +213,9 @@ identical in both. CI runs it on every push. See [docs/AUTHORING.md](docs/AUTHOR
 exercise format and [docs/CURRICULUM.md](docs/CURRICULUM.md) for the design of every exercise.
 
 The runner lives in [`runner/`](runner): a Blood package with its own unit tests
-(`cd runner && blood test`).
+(`cd runner && blood test`). Its field guide of errors, `runner/src/field_guide.blood`, is
+generated from the toolchain's `errors.md`: run `sh tools/gen-field-guide.sh` after upgrading
+Blood.
 
 ## Credits
 

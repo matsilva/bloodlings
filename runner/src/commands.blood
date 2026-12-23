@@ -35,6 +35,7 @@ pub fn render_outcome(p: Paint, e: Exercise, o: Outcome) -> str {
             let names = if errors.is_empty() { "" } else { " (${std.text.join(errors, ", ")})" }
             out.push(p.red(p.bold("✗ ${e.name} doesn't compile yet$names.")))
             out.push("\n")
+            out.push(refusal_cards(p, errors, report))
         }
         .Failed { .. } => {
             out.push(p.red(p.bold("✗ ${e.name} compiles, but its tests don't pass yet.")))
@@ -42,6 +43,60 @@ pub fn render_outcome(p: Paint, e: Exercise, o: Outcome) -> str {
         }
     }
     out
+}
+
+/// A short card for each error Blood named, from Blood's own table of diagnostics. A typed hole
+/// gets a card of its own: the type Blood wants there and the names in scope.
+pub fn refusal_cards(p: Paint, errors: Vec<str>, report: str) -> str {
+    let out = ""
+    let bar = p.blood("  ┃ ")
+    let shown: u64 = 0
+    for code in errors {
+        if shown == 2 { break }
+        shown += 1
+        if code == "typed_hole" && typed_hole(report) is .Some((wanted, locals)) {
+            out.push("\n$bar${p.bold(code)} ${p.dim("·")} Blood wants a value of type ${p.bold(wanted)} here\n")
+            if !locals.is_empty() { out.push("$bar${p.dim("In scope:")} ${std.text.join(locals, ", ")}\n") }
+            out.push("$bar${p.dim("Fix:")} replace the hole (`?1: ...`) with an expression of that type\n")
+        } else if field_guide(code) is .Some((when, fix)) {
+            out.push("\n$bar${p.bold(code)} ${p.dim("·")} $when\n")
+            if !fix.is_empty() { out.push("$bar${p.dim("Fix:")} $fix\n") }
+        } else {
+            shown -= 1
+        }
+    }
+    out
+}
+
+/// The type a typed hole wants and the locals in scope, from a report such as
+/// `[check] rejected typed_hole: $h0 : str` followed by lines like `  borrow qty : u64`.
+pub fn typed_hole(report: str) -> Option<(str, Vec<str>)> {
+    let wanted = ""
+    let locals: Vec<str> = []
+    let inside = false
+    for line in report.lines() {
+        if (try line.find("rejected typed_hole: ")) is .Ok(at) {
+            let rest = line[at + 21..].clone()
+            let colon = rest.find(" : ") catch { NotFound { .. } => return .None }
+            wanted = before_location(rest[colon + 3..].clone())
+            inside = true
+            continue
+        }
+        if !inside { continue }
+        if !line.starts_with("  ") || line.trim().starts_with("-->") { break }
+        let t = line.trim()
+        // `borrow qty : u64 (exercise.receipt) at ...`: drop the access word and the location.
+        let space = t.find(" ") catch { NotFound { .. } => continue }
+        let local = t[space + 1..].clone()
+        locals.push(before_location(local.replace(" : ", ": ")))
+    }
+    if wanted.is_empty() { .None } else { .Some((wanted, locals)) }
+}
+
+/// `u64 (exercise.receipt) at file:1:2` becomes `u64`.
+priv fn before_location(s: str) -> str {
+    let cut = s.find(" (exercise.") catch { NotFound { .. } => return s.trim() }
+    s[..cut].trim()
 }
 
 pub fn render_hint(p: Paint, e: Exercise) -> str {
@@ -58,7 +113,7 @@ pub fn cmd_run(course: Course, mut prog: Progress, name: Option<str>, p: Paint) 
         save_progress(prog)?
         0
     } else {
-        say("Run ${p.cyan("./bloodlings hint ${e.name}")} for a hint.\n")
+        say("\nRun ${p.cyan("./bloodlings hint ${e.name}")} for a hint.\n")
         1
     }
 }
@@ -86,7 +141,8 @@ pub fn list_text(course: Course, prog: Progress, p: Paint, selected: Option<u64>
         let e = course.exercises[i].clone()
         if e.module != module {
             module = e.module.clone()
-            out.push("\n${p.bold("${e.dir}  $module")}\n")
+            let (marks, done, total) = module_pips(course, prog, p, e.dir, .None)
+            out.push("\n${p.bold("${e.dir}  $module")}  $marks ${p.dim("$done/$total")}\n")
         }
         out.push(list_row(course, prog, p, i, selected == .Some(i)))
         out.push("\n")
@@ -101,6 +157,20 @@ pub fn list_row(course: Course, prog: Progress, p: Paint, i: u64, highlight: boo
     let cursor = if highlight { "›" } else { " " }
     let line = "$cursor$mark ${pad(e.name, 16)} ${pad(e.path(), 46)}"
     if highlight { "${p.inverse(line)} $status" } else { "$line $status" }
+}
+
+/// The pips for the module in folder `dir`, how many of its exercises are done and how many it has.
+pub fn module_pips(course: Course, prog: Progress, p: Paint, dir: str, current: Option<str>) -> (str, u64, u64) {
+    let done: Vec<bool> = []
+    let at: Option<u64> = .None
+    for e in course.exercises {
+        if e.dir != dir { continue }
+        if current == .Some(e.name.clone()) { at = .Some(done.len()) }
+        done.push(prog.is_done(e.name))
+    }
+    let count: u64 = 0
+    for d in done { if d { count += 1 } }
+    (pips(p, done, at), count, done.len())
 }
 
 /// `bloodlings reset NAME`: puts back the starting code with git.
@@ -135,7 +205,9 @@ pub fn reset_file(e: Exercise) needs { std.sys.Process } fails { Trouble } {
 /// `bloodlings check`: runs every exercise and records which ones are done.
 pub fn cmd_check(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { Trouble } {
     say("Checking all ${course.exercises.len()} exercises...\n")
-    let passed = check_all(course, mut prog)?
+    let live = std.sys.Stdio.is_tty(1i32)
+    let passed = check_all(course, mut prog, p, live)?
+    if live { say("\r$ESC[2K") }
     for e in course.exercises {
         let mark = if prog.is_done(e.name) { p.green("✓") } else { p.red("✗") }
         say("$mark ${e.path()}\n")
@@ -145,9 +217,21 @@ pub fn cmd_check(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std
 }
 
 /// Runs every exercise, makes `done` hold exactly the ones that pass and returns how many do.
-pub fn check_all(course: Course, mut prog: Progress) -> u64 needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { Trouble } {
+/// With `live`, a vial on the current line fills as the exercises are judged.
+pub fn check_all(course: Course, mut prog: Progress, p: Paint, live: bool) -> u64 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { Trouble } {
     let sources: Vec<Source> = [Source { name: e.name.clone(), path: e.path(), shown: e.path() } for e in course.exercises]
-    let outcomes = judge_sources(sources, CHECK_DIR, PARALLEL)?
+    let total = sources.len()
+    let outcomes: Vec<Outcome> = []
+    let start: u64 = 0
+    // judge_sources works PARALLEL at a time anyway: handing it one batch at a time costs nothing.
+    let step = if live { PARALLEL } else { total }
+    while start < total {
+        if live { say("\r$ESC[2K${p.dim("judging")} ${vial(p, start, total, 40)} $start/$total") }
+        let end = std.num.min(start + step, total)
+        let batch: Vec<Source> = [sources[i].clone() for i in start..end]
+        for o in judge_sources(batch, CHECK_DIR, PARALLEL)? { outcomes.push(o.clone()) }
+        start = end
+    }
     prog.done.clear()
     let passed: u64 = 0
     for i in 0..course.exercises.len() {
