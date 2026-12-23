@@ -1,0 +1,40 @@
+// options5.blood
+//
+// Inside a function that returns an `Option`, a `?` after an `Option` value
+// means: "use the value, or return `.None` from this function right now".
+//
+// `combo` adds the prices of two menu items. If either item isn't on the menu
+// the answer is `.None`, not a price that is missing a part. Today a missing
+// item counts as 0 because of the `?? 0`. Use `?` instead, and wrap the sum
+// in `.Some(...)`.
+
+namespace exercise
+
+/// The menu.
+pub fn price_of(item: str) -> Option<u64> {
+    if item == "tea" {
+        .Some(200)
+    } else if item == "cake" {
+        .Some(350)
+    } else {
+        .None
+    }
+}
+
+/// The price of two items together, if both are on the menu.
+pub fn combo(a: str, b: str) -> Option<u64> {
+    .Some((price_of(a) ?? 0) + (price_of(b) ?? 0))
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "both items exist" {
+    assert combo("tea", "cake") == .Some(550)
+    assert combo("tea", "tea") == .Some(400)
+}
+
+test "a missing item means no price" {
+    assert combo("tea", "soup") == .None
+    assert combo("soup", "cake") == .None
+    assert combo("soup", "soup") == .None
+}

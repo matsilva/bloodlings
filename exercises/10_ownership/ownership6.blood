@@ -1,0 +1,31 @@
+// ownership6.blood
+//
+// `let first = playlist[0]` doesn't copy the title. It is a *view* into the list. A view is
+// only valid while the list stays unchanged, so using it after a `push` is refused.
+//
+// `add_song` should add a song and return how long the first title is. Take the length
+// before you change the list.
+
+namespace exercise
+
+/// Adds `song` to the playlist and returns the length of the first title.
+pub fn add_song(mut playlist: Vec<str>, move song: str) -> u64 {
+    let first = playlist[0]
+    playlist.push(move song)
+    first.len()
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "returns the first title's length and adds the song" {
+    let playlist: Vec<str> = ["Moon"]
+    assert add_song(mut playlist, "Sun") == 4
+    assert playlist == ["Moon", "Sun"]
+}
+
+test "the first title stays the first" {
+    let playlist: Vec<str> = ["Lighthouse", "Moon"]
+    assert add_song(mut playlist, "Sun") == 10
+    assert add_song(mut playlist, "Star") == 10
+    assert playlist.len() == 4
+}

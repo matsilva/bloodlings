@@ -1,0 +1,27 @@
+// options2.blood
+//
+// The simplest way to deal with an `Option` is a fallback:
+// `x ?? other` is the value inside `x`, or `other` when `x` is `.None`.
+//
+// `display_name` should show the nickname when there is one, and the real name
+// when there is not. Right now it always shows the real name.
+//
+// (`move` on a parameter means the function takes the value over, so it may
+// return it. Ownership gets its own module later.)
+
+namespace exercise
+
+/// The name to show on a badge.
+pub fn display_name(move nick: Option<str>, move name: str) -> str {
+    name
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a nickname wins" {
+    assert display_name(.Some("Bo"), "Robert") == "Bo"
+}
+
+test "without a nickname use the name" {
+    assert display_name(.None, "Ada") == "Ada"
+}

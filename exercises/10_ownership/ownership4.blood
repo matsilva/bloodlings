@@ -1,0 +1,34 @@
+// ownership4.blood
+//
+// When you need to change something you only borrow, make a copy with `.clone()` and
+// change the copy. The original stays untouched.
+//
+// `sorted` should return the names in order and leave the caller's list as it was.
+// It tries to sort the borrowed list. Sort a clone instead.
+
+namespace exercise
+
+/// Returns the names in alphabetical order. The caller's list does not change.
+pub fn sorted(names: Vec<str>) -> Vec<str> {
+    names.sort()
+    names
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "returns the names in order" {
+    let names: Vec<str> = ["Cam", "Ada", "Bo"]
+    assert sorted(names) == ["Ada", "Bo", "Cam"]
+}
+
+test "leaves the original list alone" {
+    let names: Vec<str> = ["Cam", "Ada", "Bo"]
+    let result = sorted(names)
+    assert result.len() == 3
+    assert names == ["Cam", "Ada", "Bo"]
+}
+
+test "an empty list stays empty" {
+    let names: Vec<str> = []
+    assert sorted(names).is_empty()
+}

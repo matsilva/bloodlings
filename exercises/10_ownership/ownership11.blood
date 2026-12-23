@@ -1,0 +1,51 @@
+// ownership11.blood
+//
+// A `linear` type is for things that must not be forgotten: a coat-check ticket, an open
+// file, a lock. The compiler makes sure each linear value is consumed exactly once.
+//
+// `visit` takes a ticket for a coat and a ticket for a hat, but hands back only one.
+// Hand back the other one too. (Consuming means passing it with `move` to a function that
+// takes it.)
+
+namespace exercise
+
+/// A cloakroom ticket. Every ticket has to be handed back.
+pub linear struct Ticket { id: u64 }
+
+pub struct Cloakroom { issued: u64 = 0, returned: Vec<u64> }
+
+/// Gives out a new ticket with the next number.
+pub fn Cloakroom.issue(mut room: Cloakroom) -> Ticket {
+    room.issued += 1
+    Ticket { id: room.issued }
+}
+
+/// Takes a ticket back and writes its number down.
+pub fn Cloakroom.hand_back(mut room: Cloakroom, move ticket: Ticket) {
+    let Ticket { id } = move ticket
+    room.returned.push(id)
+}
+
+/// Takes a ticket for a coat and one for a hat, then hands both back.
+pub fn visit(mut room: Cloakroom) {
+    let coat = room.issue()
+    let hat = room.issue()
+    room.hand_back(move coat)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "both tickets are handed back" {
+    let room = Cloakroom { returned: [] }
+    visit(mut room)
+    room.returned.sort()
+    assert room.issued == 2
+    assert room.returned == [1, 2]
+}
+
+test "two visits hand back four tickets" {
+    let room = Cloakroom { returned: [] }
+    visit(mut room)
+    visit(mut room)
+    assert room.returned.len() == 4
+}

@@ -1,0 +1,28 @@
+// ownership8.blood
+//
+// You can't `move` an element out of a list by index, because the list would be left with
+// a hole. To take an element out, ask the list to remove it.
+//
+// `next_job` should take the first job off the list and return it, or return "idle" when
+// the list is empty. Replace the `move` with a list method. `remove(i)` gives back an
+// `Option`, and `opt ?? fallback` unwraps it.
+
+namespace exercise
+
+/// Takes the first job off the list and returns it, or "idle" when there is none.
+pub fn next_job(mut jobs: Vec<str>) -> str {
+    if jobs.is_empty() { return "idle" }
+    let job = move jobs[0]
+    job
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "takes jobs in order until none are left" {
+    let jobs: Vec<str> = ["wash", "dry"]
+    assert next_job(mut jobs) == "wash"
+    assert jobs.len() == 1
+    assert next_job(mut jobs) == "dry"
+    assert next_job(mut jobs) == "idle"
+    assert jobs.is_empty()
+}

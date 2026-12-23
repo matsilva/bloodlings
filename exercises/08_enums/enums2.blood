@@ -1,0 +1,35 @@
+// enums2.blood
+//
+// A `match` must cover every variant. If you forget one, Blood refuses the
+// code and tells you which one. That is a gift: when you add a variant to an
+// enum later, the compiler lists every `match` you need to update.
+//
+// The `cents` function is missing a branch. Add it. A quarter is worth 25.
+
+namespace exercise
+
+/// A US coin.
+pub enum Coin {
+    Penny
+    Nickel
+    Dime
+    Quarter
+}
+
+/// What a coin is worth, in cents.
+pub fn cents(c: Coin) -> u64 {
+    match c {
+        .Penny => 1
+        .Nickel => 5
+        .Dime => 10
+    }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "every coin" {
+    assert cents(.Penny) == 1
+    assert cents(.Nickel) == 5
+    assert cents(.Dime) == 10
+    assert cents(.Quarter) == 25
+}

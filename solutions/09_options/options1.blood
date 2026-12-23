@@ -1,0 +1,31 @@
+// options1.blood
+//
+// Blood has no `null`. A value that may be missing has the type `Option<T>`.
+// It is either `.Some(value)` or `.None`, and the signature says so, so nobody
+// forgets to check.
+//
+// `nickname` should give back a nickname for "Robert" and nothing for anyone
+// else. Today it returns a bare string, and an empty string for "nothing".
+// Wrap the nickname in `.Some(...)` and return `.None` when there is none.
+
+namespace exercise
+
+/// A short name for some people.
+pub fn nickname(name: str) -> Option<str> {
+    if name == "Robert" {
+        .Some("Bo")
+    } else {
+        .None
+    }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "Robert is called Bo" {
+    assert nickname("Robert") == .Some("Bo")
+}
+
+test "other people have no nickname" {
+    assert nickname("Ada") == .None
+    assert nickname("") == .None
+}

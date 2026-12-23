@@ -1,0 +1,53 @@
+// structs6.blood
+//
+// A tuple groups a few values without naming them: `(3, 9)`. Its type is
+// `(u64, u64)`. Read the parts with `.0` and `.1`, or take them apart:
+// `let (lo, hi) = pair`.
+//
+// `min_max` should return the smallest and the largest number in a list, as
+// `(smallest, largest)`. For an empty list it returns `(0, 0)`. Today it
+// always returns `(0, 0)`. Loop over the list and keep track of both.
+
+namespace exercise
+
+/// The smallest and the largest number in `xs`, or `(0, 0)` if it is empty.
+pub fn min_max(xs: Vec<u64>) -> (u64, u64) {
+    let first = xs.get_cloned(0) ?? 0
+    let lo = first
+    let hi = first
+    for x in xs {
+        if x < lo {
+            lo = x
+        }
+        if x > hi {
+            hi = x
+        }
+    }
+    (lo, hi)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "several numbers" {
+    let (lo, hi) = min_max([4, 9, 2, 7])
+    assert lo == 2
+    assert hi == 9
+}
+
+test "one number is both" {
+    let r = min_max([5])
+    assert r.0 == 5
+    assert r.1 == 5
+}
+
+test "an empty list" {
+    let (lo, hi) = min_max([])
+    assert lo == 0
+    assert hi == 0
+}
+
+test "the order doesn't matter" {
+    let r = min_max([9, 8, 7])
+    assert r.0 == 7
+    assert r.1 == 9
+}

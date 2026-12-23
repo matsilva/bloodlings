@@ -1,0 +1,34 @@
+// ownership10.blood
+//
+// One writer at a time: while a loop is reading a list, the loop body can't change it.
+//
+// `echo` should add a louder copy of every word to the end of the list, so "hey, you"
+// becomes "hey, you, hey!, you!". It pushes onto `words` while looping over `words`.
+// Build the new words in a separate list, then add them after the loop.
+
+namespace exercise
+
+/// Adds a louder copy of every word to the end of the list.
+pub fn echo(mut words: Vec<str>) {
+    let louder: Vec<str> = []
+    for word in words {
+        louder.push("${word}!")
+    }
+    for word in move louder {
+        words.push(move word)
+    }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "echoes each word once" {
+    let words: Vec<str> = ["hey", "you"]
+    echo(mut words)
+    assert words == ["hey", "you", "hey!", "you!"]
+}
+
+test "an empty list stays empty" {
+    let words: Vec<str> = []
+    echo(mut words)
+    assert words.is_empty()
+}

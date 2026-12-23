@@ -1,0 +1,51 @@
+title = "Structs"
+
+[[exercises]]
+name = "structs1"
+expect = "missing_struct_field"
+hint = '''
+A struct literal must give a value for every field that has no default.
+The report names the field that is missing. Add it to the literal as `name: value`.
+'''
+
+[[exercises]]
+name = "structs2"
+expect = "test"
+hint = '''
+Fields you leave out of a literal fall back to their defaults, even when you
+have an old value in your hands. To copy the rest from `lamp`, end the literal
+with `..lamp.clone()` (`lamp` is only borrowed, so copy it).
+'''
+
+[[exercises]]
+name = "structs3"
+expect = "dot_call"
+hint = '''
+`r.area()` only works for a function whose name starts with the type, as in
+`Rect.is_square` right below it. Look at how `area` is named.
+'''
+
+[[exercises]]
+name = "structs4"
+expect = "cannot_mutate_immutable_borrow"
+hint = '''
+The body changes `c.count`, but `c` is only a read borrow.
+Put the keyword `mut` in front of the parameter name.
+'''
+
+[[exercises]]
+name = "structs5"
+expect = "test"
+hint = '''
+Celsius and kelvin differ by 273.15. A temperature stores kelvin, so building
+one from Celsius must add the offset, and reading Celsius back must take it away.
+'''
+
+[[exercises]]
+name = "structs6"
+expect = "test"
+hint = '''
+Start with `lo` and `hi` both equal to the first number (`xs.get_cloned(0) ?? 0`
+gives 0 for an empty list). Then `for x in xs` and update whichever one `x` beats.
+Return both as `(lo, hi)`.
+'''

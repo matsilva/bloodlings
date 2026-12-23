@@ -1,0 +1,35 @@
+// ownership1.blood
+//
+// A function parameter is a read borrow by default. You can look at it, but it still
+// belongs to the caller, so you can't hand it over to somebody else.
+//
+// `join` should add `name` to the team. The caller keeps its own `name` and uses it again,
+// as the test shows. At the moment `join` tries to move the borrowed name into the list.
+// Give the team its own copy of the name instead. Don't change the signature.
+
+namespace exercise
+
+/// Adds `name` to the end of the team. The caller keeps its own `name`.
+pub fn join(mut team: Vec<str>, name: str) {
+    team.push(name.clone())
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "the team gets a copy and the caller keeps the name" {
+    let team: Vec<str> = []
+    let name = "Bo".clone()
+    join(mut team, name)
+    join(mut team, name)
+    assert team == ["Bo", "Bo"]
+    assert name == "Bo"
+}
+
+test "different names keep their order" {
+    let team: Vec<str> = []
+    join(mut team, "Ada")
+    join(mut team, "Cam")
+    assert team.len() == 2
+    assert team[0] == "Ada"
+    assert team[1] == "Cam"
+}

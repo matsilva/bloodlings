@@ -1,0 +1,45 @@
+// options3.blood
+//
+// To use the value inside an `Option` only when there is one, test it with
+// `is`. The pattern can name the value for you:
+//
+//     if first_above(xs, 5) is .Some(v) {
+//         // v is the number here
+//     }
+//
+// `describe` should return "first: 12" when some number is above the limit,
+// and "none" when no number is. `first_above` is already written. Use it.
+
+namespace exercise
+
+/// The first number in `xs` that is bigger than `limit`, if any.
+pub fn first_above(xs: Vec<u64>, limit: u64) -> Option<u64> {
+    for x in xs {
+        if x > limit {
+            return .Some(x)
+        }
+    }
+    .None
+}
+
+/// Says what `first_above` found.
+pub fn describe(xs: Vec<u64>, limit: u64) -> str {
+    if first_above(xs, limit) is .Some(v) {
+        "first: $v"
+    } else {
+        "none"
+    }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "finds the first one" {
+    assert describe([3, 12, 20], 10) == "first: 12"
+    assert describe([50], 10) == "first: 50"
+}
+
+test "finds nothing" {
+    assert describe([3, 4], 10) == "none"
+    assert describe([], 10) == "none"
+    assert describe([10], 10) == "none"
+}

@@ -1,0 +1,42 @@
+title = "Optional values"
+
+[[exercises]]
+name = "options1"
+expect = "type_mismatch"
+hint = '''
+The return type is `Option<str>`, so a bare string is the wrong type.
+A present value is written `.Some(value)`, and a missing one is `.None`.
+'''
+
+[[exercises]]
+name = "options2"
+expect = "test"
+hint = '''
+`nick ?? other` gives the value inside `nick`, or `other` if `nick` is `.None`.
+Use the real name as the fallback.
+'''
+
+[[exercises]]
+name = "options3"
+expect = "test"
+hint = '''
+`describe` never looks at what `first_above` finds.
+Try `if first_above(xs, limit) is .Some(v) { ... } else { ... }` and use `v`
+in the text with `"first: $v"`.
+'''
+
+[[exercises]]
+name = "options4"
+expect = "refutable_let"
+hint = '''
+`let .Some(first) = ...` fails for an empty cart, and Blood wants to know what
+happens then. Add `else { ... }` after the value, with a `return` inside.
+'''
+
+[[exercises]]
+name = "options5"
+expect = "test"
+hint = '''
+`?? 0` hides the missing item. Write `price_of(a)?` instead: it gives the price,
+or returns `.None` from `combo` straight away. The final answer needs `.Some(...)`.
+'''

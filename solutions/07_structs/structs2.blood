@@ -1,0 +1,44 @@
+// structs2.blood
+//
+// A field can have a default value, such as `color: str = "warm"`. When you
+// build a struct you may leave that field out and it gets the default.
+//
+// Careful: that is also what happens when you build a *new* lamp in `dimmed`.
+// Every field you leave out is reset to its default. To copy the other fields
+// from an existing lamp, finish the literal with `..old`, as in
+// `Lamp { brightness: 5, ..old }`. `dimmed` only borrows its lamp, so copy it
+// first with `.clone()`: `..old.clone()`.
+//
+// `dimmed` should return the same lamp with half the brightness and nothing
+// else changed. Right now the colour and the switch are reset.
+
+namespace exercise
+
+/// A lamp. A new one is on, bright and warm unless you say otherwise.
+pub struct Lamp {
+    pub on: bool = true
+    pub brightness: u64 = 100
+    pub color: str = "warm"
+}
+
+/// The same lamp at half the brightness.
+pub fn dimmed(lamp: Lamp) -> Lamp {
+    Lamp { brightness: lamp.brightness / 2, ..lamp.clone() }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a new lamp uses the defaults" {
+    let lamp = Lamp { }
+    assert lamp.on
+    assert lamp.brightness == 100
+    assert lamp.color == "warm"
+}
+
+test "dimming only changes the brightness" {
+    let lamp = Lamp { on: false, brightness: 80, color: "cold" }
+    let low = dimmed(lamp)
+    assert low.brightness == 40
+    assert !low.on
+    assert low.color == "cold"
+}

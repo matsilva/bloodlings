@@ -1,0 +1,76 @@
+// quiz2.blood
+//
+// Quiz time! This one combines structs and enums, options and ownership
+// (modules 07 to 10).
+//
+// A small library lends books. `Library.handle` takes one request and returns the number
+// of copies left (for a borrow) or on the shelf (for a return):
+//
+// - `Borrow(title)`: if the library has the title and at least one copy is on the shelf,
+//   take one copy and return `.Some(copies left)`. For an unknown title, or when no copies
+//   are left, change nothing and return `.None`.
+// - `Return(title)`: if the title belongs to this library, put one copy back and return
+//   `.Some(copies on the shelf)`. Otherwise return `.None`.
+//
+// The body is a typed hole, `?1: Option<u64>`. Blood refuses it and tells you the type it
+// expects and the names in scope. Replace the hole with real code. Remember that `lib` is
+// a `mut` parameter, so you may change its books. Loop with `for book in mut lib.books`.
+
+namespace exercise
+
+pub struct Book { pub title: str, pub copies: u64 }
+
+pub enum Request {
+    Borrow(str),
+    Return(str),
+}
+
+pub struct Library { pub books: Vec<Book> }
+
+/// Handles one request at the desk.
+pub fn Library.handle(mut lib: Library, req: Request) -> Option<u64> {
+    ?1: Option<u64>
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+fn desk() -> Library {
+    Library { books: [
+        Book { title: "Dune", copies: 2 },
+        Book { title: "Emma", copies: 0 },
+    ] }
+}
+
+test "borrowing counts the copies down" {
+    let lib = desk()
+    assert Library.handle(mut lib, Request.Borrow("Dune")) == .Some(1)
+    assert Library.handle(mut lib, Request.Borrow("Dune")) == .Some(0)
+    assert Library.handle(mut lib, Request.Borrow("Dune")) == .None
+    assert lib.books[0].copies == 0
+}
+
+test "unknown titles and empty shelves change nothing" {
+    let lib = desk()
+    assert Library.handle(mut lib, Request.Borrow("Ulysses")) == .None
+    assert Library.handle(mut lib, Request.Borrow("Emma")) == .None
+    assert lib.books[0].copies == 2
+    assert lib.books[1].copies == 0
+    assert lib.books.len() == 2
+}
+
+test "returning puts a copy back" {
+    let lib = desk()
+    assert Library.handle(mut lib, Request.Return("Emma")) == .Some(1)
+    assert Library.handle(mut lib, Request.Return("Dune")) == .Some(3)
+    assert Library.handle(mut lib, Request.Return("Ulysses")) == .None
+    assert lib.books.len() == 2
+}
+
+test "a mixed day at the desk" {
+    let lib = desk()
+    assert Library.handle(mut lib, Request.Borrow("Dune")) == .Some(1)
+    assert Library.handle(mut lib, Request.Return("Emma")) == .Some(1)
+    assert Library.handle(mut lib, Request.Borrow("Emma")) == .Some(0)
+    assert Library.handle(mut lib, Request.Borrow("Emma")) == .None
+    assert Library.handle(mut lib, Request.Return("Dune")) == .Some(2)
+}

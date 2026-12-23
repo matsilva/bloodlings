@@ -1,0 +1,28 @@
+// ownership9.blood
+//
+// You can't move a field out of a `mut` struct and leave it empty: the struct must always
+// be whole. `std.mem.take(mut place)` swaps in an empty value and gives you the old one.
+//
+// `send` should return the lines written so far and leave the draft ready for new ones.
+// Replace the `move` with `std.mem.take`.
+
+namespace exercise
+
+pub struct Draft { pub lines: Vec<str>, pub sent: u64 }
+
+/// Returns the lines written so far and leaves the draft empty and ready for more.
+pub fn send(mut draft: Draft) -> Vec<str> {
+    draft.sent += 1
+    std.mem.take(mut draft.lines)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a sent draft starts again empty" {
+    let draft = Draft { lines: ["Dear Bo,"], sent: 0 }
+    assert send(mut draft) == ["Dear Bo,"]
+    assert draft.lines.is_empty()
+    draft.lines.push("Dear Cam,")
+    assert send(mut draft) == ["Dear Cam,"]
+    assert draft.sent == 2
+}

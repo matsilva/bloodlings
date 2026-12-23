@@ -1,0 +1,35 @@
+// ownership5.blood
+//
+// Ownership conventions are visible at the call site. If a function takes `mut glass`,
+// the caller writes `mut glass` too, so you can see what may change when you read a call.
+//
+// `refill` calls `fill` without saying `mut`. Fix the call. Don't change the signatures.
+
+namespace exercise
+
+pub struct Glass { pub ml: u64 }
+
+/// Pours `ml` more milliliters into the glass.
+pub fn fill(mut glass: Glass, ml: u64) {
+    glass.ml += ml
+}
+
+/// Tops the glass up by 50 ml.
+pub fn refill(mut glass: Glass) {
+    fill(mut glass, 50)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "refill adds 50 ml" {
+    let g = Glass { ml: 100 }
+    refill(mut g)
+    assert g.ml == 150
+}
+
+test "refill twice adds 100 ml" {
+    let g = Glass { ml: 0 }
+    refill(mut g)
+    refill(mut g)
+    assert g.ml == 100
+}

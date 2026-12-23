@@ -1,0 +1,12 @@
+# Bloodlings module metadata. `expect` is how the starting code fails:
+# `test` (it compiles, a test fails) or the name of the one compiler error.
+title = "Quiz 2"
+
+[[exercises]]
+name = "quiz2"
+expect = "typed_hole"
+hint = '''
+Start with `match req { ... }` and handle both kinds of request.
+To change a book, loop with `for book in mut lib.books`, and compare `book.title` with the title.
+Return early with `return .None` or `return .Some(n)` inside the loop; put `.None` after it for "no such title".
+'''

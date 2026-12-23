@@ -1,0 +1,32 @@
+// structs1.blood
+//
+// A struct groups related values under one name. Each value is a field with a
+// name and a type. You create a struct with a literal: the type's name, then
+// every field as `name: value`.
+//
+// The café's `flat_white` builds a `Coffee`, but it leaves out a field that has
+// no default value, so Blood refuses the literal. Read the report to see which
+// field is missing, then add it. A flat white has two shots.
+
+namespace exercise
+
+/// One coffee order.
+pub struct Coffee {
+    pub size: str
+    pub milk: bool
+    pub shots: u64
+}
+
+/// The usual flat white: a small coffee with milk.
+pub fn flat_white() -> Coffee {
+    Coffee { size: "small", milk: true }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a flat white" {
+    let c = flat_white()
+    assert c.size == "small"
+    assert c.milk
+    assert c.shots == 2
+}

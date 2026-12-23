@@ -1,0 +1,33 @@
+// ownership2.blood
+//
+// To change a value that belongs to the caller, a parameter must be marked `mut`. A plain
+// parameter is a read borrow: you can look, but you can't touch.
+//
+// `add_points` should add points to the caller's score, but its `score` parameter isn't
+// marked `mut`. Fix the parameter. (The tests call it as `s.add_points(5)`, which works for a `mut` parameter too.)
+
+namespace exercise
+
+pub struct Score { pub points: u64 }
+
+/// Adds `points` to the caller's score.
+pub fn Score.add_points(score: Score, points: u64) {
+    score.points += points
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "the caller's score changes" {
+    let s = Score { points: 10 }
+    s.add_points(5)
+    assert s.points == 15
+}
+
+test "points add up over several calls" {
+    let s = Score { points: 0 }
+    s.add_points(0)
+    assert s.points == 0
+    s.add_points(3)
+    s.add_points(4)
+    assert s.points == 7
+}

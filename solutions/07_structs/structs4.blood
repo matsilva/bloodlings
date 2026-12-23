@@ -1,0 +1,36 @@
+// structs4.blood
+//
+// By default a function only reads its parameters. To change a value you must
+// say so: write `mut` before the parameter. The caller's value is then
+// borrowed exclusively and your changes are visible to it.
+//
+// `bump` should add one to a visitor counter, but the parameter is read-only.
+// Read the report, then change the parameter.
+
+namespace exercise
+
+/// Counts visitors at the door.
+pub struct Counter {
+    pub count: u64
+}
+
+/// Adds one visitor.
+pub fn Counter.bump(mut c: Counter) {
+    c.count += 1
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "bumping counts up" {
+    let c = Counter { count: 0 }
+    c.bump()
+    c.bump()
+    c.bump()
+    assert c.count == 3
+}
+
+test "it keeps the old count" {
+    let c = Counter { count: 41 }
+    c.bump()
+    assert c.count == 42
+}

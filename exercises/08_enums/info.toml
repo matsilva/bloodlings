@@ -1,0 +1,50 @@
+title = "Enums and matching"
+
+[[exercises]]
+name = "enums1"
+expect = "test"
+hint = '''
+`next` returns its argument, so nothing ever changes.
+Write `match l { ... }` with one branch for each light, such as `.Red => .Green`.
+'''
+
+[[exercises]]
+name = "enums2"
+expect = "non_exhaustive_match"
+hint = '''
+The report says which variant has no branch. Add a branch for it
+next to the others, in the same `.Name => value` shape.
+'''
+
+[[exercises]]
+name = "enums3"
+expect = "test"
+hint = '''
+Look at the branch for `Square`. It gives back the side length.
+What is the area of a square with that side?
+'''
+
+[[exercises]]
+name = "enums4"
+expect = "unreachable_match_arm"
+hint = '''
+Branches run from top to bottom, and `_` fits every zone.
+The `.Island` branch is below it, so it can never be reached.
+Which branch should come last?
+'''
+
+[[exercises]]
+name = "enums5"
+expect = "test"
+hint = '''
+A 50 gram letter fits `g <= 500`, and that guard is checked first.
+Check the smallest limit first, then the next one, and keep `_` last.
+'''
+
+[[exercises]]
+name = "enums6"
+expect = "test"
+hint = '''
+`d is .Sat` is true on Saturday only. Add `| .Sun` to match
+either variant in one test.
+'''

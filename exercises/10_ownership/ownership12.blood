@@ -1,0 +1,40 @@
+// ownership12.blood
+//
+// A move normally makes the old name unusable. But a tiny type made only of plain numbers
+// can be copied bit by bit, and a copy leaves the original alone. You opt in with
+// `@derive(Copy)` on the type.
+//
+// `distance_walked` moves `start` into `shift`, then reads `start` again. Don't change the
+// function: make `Point` a type that can be copied.
+
+namespace exercise
+
+pub struct Point { pub x: i64, pub y: i64 }
+
+/// A point moved `dx` to the right.
+pub fn shift(move p: Point, dx: i64) -> Point {
+    Point { x: p.x + dx, y: p.y }
+}
+
+/// How far to the right the walker ended up compared to where it started.
+pub fn distance_walked(move start: Point, dx: i64) -> i64 {
+    let end = shift(move start, dx)
+    end.x - start.x
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "walks to the right" {
+    assert distance_walked(Point { x: 2, y: 5 }, 3) == 3
+}
+
+test "walks to the left and from below zero" {
+    assert distance_walked(Point { x: -4, y: 0 }, -6) == -6
+    assert distance_walked(Point { x: 0, y: 0 }, 0) == 0
+}
+
+test "shift keeps y" {
+    let p = shift(Point { x: 1, y: 9 }, 1)
+    assert p.x == 2
+    assert p.y == 9
+}

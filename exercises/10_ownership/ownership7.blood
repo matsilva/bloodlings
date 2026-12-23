@@ -1,0 +1,24 @@
+// ownership7.blood
+//
+// A `view` can't outlive the thing it looks at. A value made inside a function is freed
+// when the function returns, so returning a view of it is refused.
+//
+// `badge` builds a new text and should hand it to the caller. Change the return type so
+// the caller gets the text itself, not a view of it.
+
+namespace exercise
+
+/// The text on a name badge, such as "Hello, Ada!".
+pub fn badge(name: str) -> view str {
+    let text = "Hello, ${name}!"
+    text
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "builds a badge that outlives the call" {
+    let first = badge("Ada")
+    let second = badge("Bo")
+    assert first == "Hello, Ada!"
+    assert second == "Hello, Bo!"
+}

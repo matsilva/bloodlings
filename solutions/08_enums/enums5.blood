@@ -1,0 +1,32 @@
+// enums5.blood
+//
+// A branch can have a guard: `g if g <= 100 => ...` only fits when the
+// condition is true. Blood checks the branches in order, so the first guard
+// that holds wins.
+//
+// Letters up to 100 grams cost 1. Up to 500 grams they cost 3. Heavier letters
+// cost 8. The guards below are in the wrong order, so a light letter hits the
+// `<= 500` guard first. Put the guards in an order that works.
+
+namespace exercise
+
+/// The postage for a letter weighing `grams`.
+pub fn postage(grams: u64) -> u64 {
+    match grams {
+        g if g <= 100 => 1
+        g if g <= 500 => 3
+        _ => 8
+    }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "light, middle and heavy letters" {
+    assert postage(0) == 1
+    assert postage(50) == 1
+    assert postage(100) == 1
+    assert postage(101) == 3
+    assert postage(500) == 3
+    assert postage(501) == 8
+    assert postage(5000) == 8
+}

@@ -1,0 +1,31 @@
+// options4.blood
+//
+// `let .Some(first) = cart.get_cloned(0)` takes the value out of an `Option`.
+// But it only works if there *is* a value. A pattern that can fail is called
+// refutable, and Blood wants to know what to do when it does. Add an `else`
+// block that leaves the function:
+//
+//     let .Some(x) = maybe else {
+//         return 0
+//     }
+//
+// `checkout` returns the price of the first item in the cart, or 0 for an empty cart.
+
+namespace exercise
+
+/// The price of the first item in the cart, or 0 if the cart is empty.
+pub fn checkout(cart: Vec<u64>) -> u64 {
+    let .Some(first) = cart.get_cloned(0)
+    first
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a cart with items" {
+    assert checkout([250, 100]) == 250
+    assert checkout([7]) == 7
+}
+
+test "an empty cart" {
+    assert checkout([]) == 0
+}

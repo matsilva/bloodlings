@@ -1,0 +1,34 @@
+// enums4.blood
+//
+// A `match` tries its branches from top to bottom and uses the first one that
+// fits. The wildcard `_` fits everything, so it must come last. Any branch
+// written after it can never run, and Blood tells you so.
+//
+// Shipping to an island costs 25. Everywhere else costs 10, except the
+// local zone, which is free. Move the wildcard branch to the end.
+
+namespace exercise
+
+/// Where a parcel is going.
+pub enum Zone {
+    Local
+    National
+    Island
+}
+
+/// The shipping price, in dollars.
+pub fn shipping(zone: Zone) -> u64 {
+    match zone {
+        .Local => 0
+        .Island => 25
+        _ => 10
+    }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "shipping prices" {
+    assert shipping(.Local) == 0
+    assert shipping(.National) == 10
+    assert shipping(.Island) == 25
+}

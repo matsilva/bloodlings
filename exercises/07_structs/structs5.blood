@@ -1,0 +1,43 @@
+// structs5.blood
+//
+// A function named `Type.new` (or `Type.from_something`) that returns the type
+// is called a constructor. It is a good place to keep a rule, such as "this
+// number is always stored in kelvin".
+//
+// `Temperature` stores kelvin. Absolute zero, 0 K, is -273.15 C. Today
+// `from_celsius` stores the Celsius number as it is, and `celsius` returns the
+// kelvin number as it is. Convert in both directions.
+
+namespace exercise
+
+/// A temperature, stored in kelvin.
+pub struct Temperature {
+    pub kelvin: f64
+}
+
+/// Builds a temperature from degrees Celsius.
+pub fn Temperature.from_celsius(c: f64) -> Temperature {
+    Temperature { kelvin: c }
+}
+
+/// The temperature in degrees Celsius.
+pub fn Temperature.celsius(t: Temperature) -> f64 {
+    t.kelvin
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+fn close(a: f64, b: f64) -> bool {
+    let d = a - b
+    d < 0.001 && d > -0.001
+}
+
+test "water freezes at 273.15 kelvin" {
+    assert close(Temperature.from_celsius(0.0).kelvin, 273.15)
+    assert close(Temperature.from_celsius(100.0).kelvin, 373.15)
+}
+
+test "and converts back" {
+    assert close(Temperature.from_celsius(21.5).celsius(), 21.5)
+    assert close(Temperature { kelvin: 0.0 }.celsius(), -273.15)
+}

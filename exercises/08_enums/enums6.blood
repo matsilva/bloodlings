@@ -1,0 +1,40 @@
+// enums6.blood
+//
+// `x is .Variant` asks "is this value that variant?" and gives a bool. To ask
+// about several variants at once, separate them with `|`:
+// `day is .Mon | .Tue`.
+//
+// `is_weekend` only knows about Saturday. Make it true for Sunday as well.
+
+namespace exercise
+
+/// A day of the week.
+pub enum Day {
+    Mon
+    Tue
+    Wed
+    Thu
+    Fri
+    Sat
+    Sun
+}
+
+/// Is `d` a weekend day?
+pub fn is_weekend(d: Day) -> bool {
+    d is .Sat
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "weekdays" {
+    assert !is_weekend(.Mon)
+    assert !is_weekend(.Tue)
+    assert !is_weekend(.Wed)
+    assert !is_weekend(.Thu)
+    assert !is_weekend(.Fri)
+}
+
+test "the weekend" {
+    assert is_weekend(.Sat)
+    assert is_weekend(.Sun)
+}

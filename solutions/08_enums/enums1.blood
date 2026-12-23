@@ -1,0 +1,41 @@
+// enums1.blood
+//
+// An enum is a type with a fixed set of values, called variants. A value is
+// always exactly one of them. `match` looks at which variant you have and picks
+// a branch:
+//
+//     match light {
+//         .Red => ...
+//         .Green => ...
+//     }
+//
+// A traffic light goes red, then green, then yellow, then red again. `next`
+// should return the light that follows `l`, but it returns `l` unchanged.
+// Write a `match` with one branch per variant.
+
+namespace exercise
+
+/// A traffic light.
+@derive(Eq, Show)
+pub enum Light {
+    Red
+    Yellow
+    Green
+}
+
+/// The light that comes after `l`.
+pub fn next(l: Light) -> Light {
+    match l {
+        .Red => .Green
+        .Green => .Yellow
+        .Yellow => .Red
+    }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "the lights go round" {
+    assert next(Light.Red) == Light.Green
+    assert next(Light.Green) == Light.Yellow
+    assert next(Light.Yellow) == Light.Red
+}

@@ -1,0 +1,40 @@
+// ownership3.blood
+//
+// `move` hands a value to somebody else. After the move, the value is gone from your
+// function, and the compiler refuses any use of it.
+//
+// `post` should send a letter and return a receipt like "posted to Bo". It builds the
+// receipt after the letter was moved into `send`. Build the receipt text first.
+
+namespace exercise
+
+pub struct Letter { pub to: str, pub body: str }
+
+/// The post office takes the letter, and it is gone from your hands.
+pub fn send(mut mailbox: Vec<Letter>, move letter: Letter) {
+    mailbox.push(move letter)
+}
+
+/// Sends the letter and returns a receipt such as "posted to Bo".
+pub fn post(mut mailbox: Vec<Letter>, move letter: Letter) -> str {
+    let receipt = "posted to ${letter.to}"
+    send(mut mailbox, move letter)
+    receipt
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "the receipt names the receiver and the letter is in the mailbox" {
+    let mailbox: Vec<Letter> = []
+    let receipt = post(mut mailbox, Letter { to: "Bo", body: "Hello" })
+    assert receipt == "posted to Bo"
+    assert mailbox.len() == 1
+    assert mailbox[0].body == "Hello"
+}
+
+test "every letter gets its own receipt" {
+    let mailbox: Vec<Letter> = []
+    assert post(mut mailbox, Letter { to: "Ada", body: "Hi" }) == "posted to Ada"
+    assert post(mut mailbox, Letter { to: "Cam", body: "Yo" }) == "posted to Cam"
+    assert mailbox.len() == 2
+}

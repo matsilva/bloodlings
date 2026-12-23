@@ -1,0 +1,111 @@
+# Bloodlings module metadata. `expect` is how the starting code fails:
+# `test` (it compiles, a test fails) or the name of the one compiler error.
+title = "Ownership"
+
+[[exercises]]
+name = "ownership1"
+expect = "moved_read_param"
+hint = '''
+A parameter without `mut` or `move` is only borrowed: the caller still owns it.
+The list wants to own its entries, so it can't take the borrowed `name`.
+Give the list its own copy: `name.clone()` makes one.
+'''
+
+[[exercises]]
+name = "ownership2"
+expect = "cannot_mutate_immutable_borrow"
+hint = '''
+Changing a value that a function only borrows is not allowed.
+To change the caller's score, the parameter must say `mut`.
+The caller then says `mut` too, as the tests do: `s.add_points(5)`.
+'''
+
+[[exercises]]
+name = "ownership3"
+expect = "use_after_move"
+hint = '''
+`move letter` hands the letter over. After that line it is gone, and reading it is an error.
+Look at the order of the two lines in `post`.
+Take what you need from the letter (its `to` field) before you give the letter away.
+'''
+
+[[exercises]]
+name = "ownership4"
+expect = "cannot_mutate_immutable_borrow"
+hint = '''
+`names` is borrowed, so `sort` can't change it, and it must stay as it was anyway.
+Make your own copy with `.clone()`, then sort the copy.
+Return the copy.
+'''
+
+[[exercises]]
+name = "ownership5"
+expect = "convention_mismatch"
+hint = '''
+`fill` asks for a `mut` glass, so every call must say so out loud.
+Compare the call `fill(glass, 50)` with how the tests call `refill`.
+Write `mut` in front of the argument.
+'''
+
+[[exercises]]
+name = "ownership6"
+expect = "live_view"
+hint = '''
+`playlist[0]` is a view: a look at the list's own memory, not a copy.
+Pushing may move that memory, so a view can't be used after the list changes.
+Compute what you need (the length) before the push, and keep only that number.
+'''
+
+[[exercises]]
+name = "ownership7"
+expect = "view_escapes"
+hint = '''
+A `view str` only looks at text that someone else owns.
+`text` is created inside `badge` and freed when `badge` returns, so nothing is left to look at.
+Return the text itself: an owned `str`.
+'''
+
+[[exercises]]
+name = "ownership8"
+expect = "move_from_index"
+hint = '''
+You can't pull an element out of the middle of a list with `move jobs[0]`: that would leave a hole.
+The list has a method that removes an element and shifts the rest along. It returns an `Option`.
+Use `??` to supply "idle" when there was nothing to remove.
+'''
+
+[[exercises]]
+name = "ownership9"
+expect = "mut_place_empty"
+hint = '''
+After `move draft.lines`, the `draft` struct would have a hole where `lines` was.
+Blood won't leave a `mut` place empty.
+`std.mem.take(mut place)` takes the value out and leaves a fresh empty one behind.
+'''
+
+[[exercises]]
+name = "ownership10"
+expect = "aliased_loop_source"
+hint = '''
+A loop is reading `words` while its body writes to `words`. Only one of those can happen at a time.
+Collect the new words in a second list while looping over the first.
+Add them to `words` after the loop is finished.
+'''
+
+[[exercises]]
+name = "ownership11"
+expect = "linear_not_consumed"
+hint = '''
+A `linear` value must be consumed exactly once. Letting it go out of scope doesn't count.
+`visit` takes two tickets and hands back only one.
+Give the other ticket back too, using `move`.
+'''
+
+[[exercises]]
+name = "ownership12"
+expect = "use_after_move"
+hint = '''
+`move start` gives `start` away, so `start.x` on the last line is an error.
+For small plain-data types a move can copy the bits instead of giving the value away.
+Look at the line above `pub struct Point`: it is where you opt in.
+'''
