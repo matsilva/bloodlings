@@ -1,0 +1,43 @@
+title = "Functions"
+
+[[exercises]]
+name = "functions1"
+expect = "type_mismatch"
+hint = '''
+The compiler expected a `u64` but the body ends with a `let`, which has no value.
+Take the `let` away, or put its value on the last line of the body.
+The last expression in a body is what the function returns.
+'''
+
+[[exercises]]
+name = "functions2"
+expect = "test"
+hint = '''
+`frame` returns a fixed `0`. Replace it with a calculation.
+`square(outer)` is the area of the big square. Which other area do you need to take away?
+'''
+
+[[exercises]]
+name = "functions3"
+expect = "argument_arity_mismatch"
+hint = '''
+`total` is declared with two parameters, so every call needs two arguments.
+Look at the call in `order_cost`: what is missing? A constant is already defined above.
+'''
+
+[[exercises]]
+name = "functions4"
+expect = "test"
+hint = '''
+Put a check before the `let`: `if age < 5 { return 0 }`.
+When the condition is true the function ends right there, and the rest never runs.
+'''
+
+[[exercises]]
+name = "functions5"
+expect = "unbound_name"
+hint = '''
+The compiler says `is_even` is not bound: nothing has that name. Declare it with
+`pub fn is_even(n: u64) -> bool { ... }`.
+For the body, think about what `n % 2` gives for even and odd numbers.
+'''

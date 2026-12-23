@@ -1,0 +1,47 @@
+// quiz1.blood
+//
+// Quiz 1. Time to combine functions, numbers, conditions, loops and text.
+//
+// A till prints one receipt line per order:
+//
+//     3 x Tea @ $1.20 = $3.60
+//
+// Rules:
+//  - The subtotal is `unit_cents * qty`.
+//  - An order of 10 or more items gets 10% off. Work in whole cents and
+//    round the discount down (integer division does that).
+//  - Money is shown as dollars and two-digit cents: 5 cents is "$0.05".
+//  - A discounted line ends with " (10% off)", as in
+//    "10 x Mug @ $4.50 = $40.50 (10% off)".
+//
+// Replace the typed hole `?1: str` with the real body. Blood's report tells
+// you the type it expects and the names you can use. You may add helper
+// functions above the tests.
+
+namespace exercise
+
+/// One receipt line for `qty` of `item` at `unit_cents` each.
+pub fn receipt(item: str, unit_cents: u64, qty: u64) -> str {
+    ?1: str
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a small order" {
+    assert receipt("Tea", 120, 3) == "3 x Tea @ $1.20 = $3.60"
+    assert receipt("Gum", 5, 2) == "2 x Gum @ $0.05 = $0.10"
+}
+
+test "ten or more get 10% off" {
+    assert receipt("Mug", 450, 10) == "10 x Mug @ $4.50 = $40.50 (10% off)"
+}
+
+test "the discount rounds down in cents" {
+    assert receipt("Pin", 15, 10) == "10 x Pin @ $0.15 = $1.35 (10% off)"
+    assert receipt("Pin", 7, 11) == "11 x Pin @ $0.07 = $0.70 (10% off)"
+}
+
+test "nine is not enough, and zero is fine" {
+    assert receipt("Pen", 100, 9) == "9 x Pen @ $1.00 = $9.00"
+    assert receipt("Pen", 99, 0) == "0 x Pen @ $0.99 = $0.00"
+}

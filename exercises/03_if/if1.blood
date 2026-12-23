@@ -1,0 +1,26 @@
+// if1.blood
+//
+// In Blood, `if` is an expression: it has a value. `if a > b { a } else { b }`
+// is `a` or `b`, so you can use it as the last line of a function.
+//
+// `bigger` should return the larger of two numbers, but it always returns 0.
+// Use an `if` expression instead.
+
+namespace exercise
+
+/// The larger of two numbers.
+pub fn bigger(a: u64, b: u64) -> u64 {
+    0
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "picks the larger" {
+    assert bigger(3, 9) == 9
+    assert bigger(9, 3) == 9
+}
+
+test "equal values and zero" {
+    assert bigger(4, 4) == 4
+    assert bigger(0, 0) == 0
+}

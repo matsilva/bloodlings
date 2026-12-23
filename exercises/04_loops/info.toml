@@ -1,0 +1,51 @@
+# Bloodlings module metadata. `expect` is how the starting code fails:
+# `test` (it compiles, a test fails) or the name of the one compiler error.
+title = "Loops"
+
+[[exercises]]
+name = "loops1"
+expect = "test"
+hint = '''
+Count the numbers `sum_to(3)` adds. `1..3` stops before 3, so it adds only 1 and 2.
+Change the `..` on the `for` line so the range includes its last number.
+'''
+
+[[exercises]]
+name = "loops2"
+expect = "test"
+hint = '''
+The loop sets `best` to every score, so the last score wins.
+Put an `if` around the assignment so that it only happens when `s` beats `best`.
+'''
+
+[[exercises]]
+name = "loops3"
+expect = "test"
+hint = '''
+For 0, the condition `rest > 0` is false at once, so the loop never counts a digit.
+Handle `n == 0` before the loop, and return early with `return`.
+'''
+
+[[exercises]]
+name = "loops4"
+expect = "test"
+hint = '''
+Trace `first_multiple(5, 10)` by hand: `n` starts at 10, and 10 % 5 == 0, so the loop stops at once.
+The answer must be strictly greater than `above`. Where should `n` start?
+'''
+
+[[exercises]]
+name = "loops5"
+expect = "loop_arity_mismatch"
+hint = '''
+The loop declares two state values, `i` and `acc`, but `continue(i + 1)` passes one.
+Give `continue` a value for each, in the same order. What should `acc` be after multiplying in `i`?
+'''
+
+[[exercises]]
+name = "loops6"
+expect = "for_break_value_without_else"
+hint = '''
+`break p` gives the loop a value, but when no price is over the limit the loop ends without one.
+Add `else { ... }` straight after the closing brace of the `for`, with the value to use then.
+'''

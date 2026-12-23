@@ -1,0 +1,35 @@
+// loops4.blood
+//
+// `loop` repeats forever until you `break`. It suits "keep going until
+// we find it".
+// `first_multiple(of, above)` should return the first number that is
+// *strictly greater* than `above` and divisible by `of`: the next bus
+// that leaves after a given minute. It starts counting at `above`, so it
+// returns `above` itself when that is already a multiple. Fix the start.
+
+namespace exercise
+
+/// The smallest number greater than `above` that `of` divides.
+/// `of` must be at least 1.
+pub fn first_multiple(of: u64, above: u64) -> u64 {
+    let n = above
+    loop {
+        if n % of == 0 {
+            break
+        }
+        n += 1
+    }
+    n
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "finds the next multiple" {
+    assert first_multiple(7, 20) == 21
+    assert first_multiple(3, 0) == 3
+}
+
+test "a multiple itself doesn't count" {
+    assert first_multiple(5, 10) == 15
+    assert first_multiple(4, 8) == 12
+}

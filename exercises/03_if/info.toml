@@ -1,0 +1,33 @@
+title = "Conditions"
+
+[[exercises]]
+name = "if1"
+expect = "test"
+hint = '''
+Replace the `0` with an `if` expression. Its value is whichever branch runs:
+`if a > b { ... } else { ... }`. Put the right number in each branch.
+'''
+
+[[exercises]]
+name = "if2"
+expect = "type_mismatch"
+hint = '''
+Look at the end of the `if` chain. What value does it have when the age is 12 to 64?
+Add a final `else { ... }` that covers every other visitor.
+'''
+
+[[exercises]]
+name = "if3"
+expect = "test"
+hint = '''
+The tests fail at the exact boundaries, 90, 80 and 70. A score of 90 is not greater than 90.
+Which comparison operator means "greater than or equal to"?
+'''
+
+[[exercises]]
+name = "if4"
+expect = "test"
+hint = '''
+Say the rule out loud: a rider can go if they are tall enough alone, OR if they are at least
+100 cm AND have an adult. Join the pieces with `&&` and `||`, and use parentheses if it helps.
+'''

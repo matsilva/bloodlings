@@ -1,0 +1,32 @@
+// loops1.blood
+//
+// A range `1..n` stops *before* `n`. A range `1..=n` includes `n`.
+// `sum_to` should add up 1 + 2 + ... + n, so a ticket booth can total
+// the numbers on a roll of tickets. Right now the last number is missing.
+// Fix the range on the `for` line.
+
+namespace exercise
+
+/// The sum of the whole numbers from 1 up to and including `n`.
+pub fn sum_to(n: u64) -> u64 {
+    let total: u64 = 0
+    for i in 1..=n {
+        total += i
+    }
+    total
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "sums small rolls" {
+    assert sum_to(3) == 6
+    assert sum_to(1) == 1
+}
+
+test "an empty roll adds up to nothing" {
+    assert sum_to(0) == 0
+}
+
+test "sums a longer roll" {
+    assert sum_to(10) == 55
+}

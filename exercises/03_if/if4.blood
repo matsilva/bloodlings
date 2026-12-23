@@ -1,0 +1,37 @@
+// if4.blood
+//
+// `&&` means "and", `||` means "or", and `!` flips a `bool`. Build rules from
+// them and name the pieces with `let`.
+//
+// The rules of the roller coaster: riders 120 cm or taller ride alone. Riders from
+// 100 to 119 cm need an adult with them. Anyone under 100 cm never rides. The
+// current `can_ride` lets a 90 cm child on if an adult comes along. Rewrite the
+// condition so that it follows all three rules.
+
+namespace exercise
+
+/// May a rider of this height ride the roller coaster?
+pub fn can_ride(height_cm: u64, with_adult: bool) -> bool {
+    height_cm >= 120 || with_adult
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "tall riders ride alone" {
+    assert can_ride(120, false)
+    assert can_ride(175, false)
+    assert can_ride(120, true)
+}
+
+test "medium riders need an adult" {
+    assert !can_ride(100, false)
+    assert !can_ride(119, false)
+    assert can_ride(100, true)
+    assert can_ride(119, true)
+}
+
+test "small riders never ride" {
+    assert !can_ride(99, true)
+    assert !can_ride(90, true)
+    assert !can_ride(90, false)
+}

@@ -1,0 +1,32 @@
+// text2.blood
+//
+// A `str` can grow: `line.push("x")` adds text to the end of `line`.
+// `bar` draws a progress bar with one character per step: `#` for each
+// finished step and `-` for the rest. `bar(3, 5)` is "[###--]".
+//
+// The loop below visits every step, but it pushes `#` each time. Choose
+// `#` only for steps before `done`.
+
+namespace exercise
+
+/// A progress bar of `total` steps, the first `done` of them finished.
+pub fn bar(done: u64, total: u64) -> str {
+    let line = "["
+    for step in 0..total {
+        line.push("#")
+    }
+    line.push("]")
+    line
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "draws finished and waiting steps" {
+    assert bar(3, 5) == "[###--]"
+    assert bar(0, 3) == "[---]"
+    assert bar(2, 2) == "[##]"
+}
+
+test "an empty bar" {
+    assert bar(0, 0) == "[]"
+}

@@ -1,0 +1,32 @@
+// numbers3.blood
+//
+// Unsigned numbers can't go below zero. In Blood, arithmetic that leaves the
+// range of its type doesn't wrap around quietly: it traps with
+// `integer_overflow` and the test fails.
+//
+// A theatre sold more tickets than it has seats (overbooking), and `seats_left`
+// traps because `seats - sold` would be below zero. Compare the two numbers
+// first, and return 0 when nothing is left.
+
+namespace exercise
+
+/// How many seats are still free? Never negative.
+pub fn seats_left(seats: u64, sold: u64) -> u64 {
+    seats - sold
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "some seats left" {
+    assert seats_left(50, 20) == 30
+    assert seats_left(50, 0) == 50
+}
+
+test "sold out" {
+    assert seats_left(50, 50) == 0
+}
+
+test "overbooked" {
+    assert seats_left(50, 60) == 0
+    assert seats_left(0, 1) == 0
+}

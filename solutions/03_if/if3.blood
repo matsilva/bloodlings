@@ -1,0 +1,43 @@
+// if3.blood
+//
+// An `else if` chain checks its conditions from top to bottom and uses the first
+// one that is true. Boundaries matter: `>` means "more than", `>=` means "at
+// least".
+//
+// `grade` gives 90 or more an "A", 80 or more a "B", 70 or more a "C", and
+// anything lower an "F". A student who scores exactly 90 should get an "A", but
+// they don't. Fix the comparisons.
+
+namespace exercise
+
+/// The letter grade for a score from 0 to 100.
+pub fn grade(score: u64) -> str {
+    if score >= 90 {
+        "A"
+    } else if score >= 80 {
+        "B"
+    } else if score >= 70 {
+        "C"
+    } else {
+        "F"
+    }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "the top grade" {
+    assert grade(100) == "A"
+    assert grade(90) == "A"
+}
+
+test "the middle grades" {
+    assert grade(89) == "B"
+    assert grade(80) == "B"
+    assert grade(79) == "C"
+    assert grade(70) == "C"
+}
+
+test "failing" {
+    assert grade(69) == "F"
+    assert grade(0) == "F"
+}

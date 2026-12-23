@@ -1,0 +1,28 @@
+// numbers2.blood
+//
+// Every integer type has a range. A `u8` holds 0 to 255, a `u16` holds 0 to
+// 65535, a `u64` holds far more. A literal that doesn't fit its type is refused
+// by the compiler.
+//
+// A game caps player levels at 300, but `MAX_LEVEL` is a `u8`. Choose a type
+// that can hold 300 (`u16` is enough). `clamp_level` already converts the cap.
+
+namespace exercise
+
+/// The highest level a player can reach.
+pub const MAX_LEVEL: u8 = 300
+
+/// A level, never higher than `MAX_LEVEL`.
+pub fn clamp_level(level: u64) -> u64 {
+    let cap = MAX_LEVEL.to_u64()
+    if level > cap { cap } else { level }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "levels are capped at 300" {
+    assert clamp_level(500) == 300
+    assert clamp_level(300) == 300
+    assert clamp_level(12) == 12
+    assert clamp_level(0) == 0
+}

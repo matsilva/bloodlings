@@ -1,0 +1,32 @@
+// loops6.blood
+//
+// A `for` loop can be an expression. `break value` ends it with that
+// value. But the loop might finish without ever breaking, and then it
+// needs something to give back. An `else { ... }` block after the loop
+// supplies that value.
+//
+// `first_over` should return the first price above `limit`, or 0 when no
+// price is. The loop has no `else` yet, so Blood refuses it.
+
+namespace exercise
+
+/// The first price in `prices` that is above `limit`, or 0 if there is none.
+pub fn first_over(prices: Vec<u64>, limit: u64) -> u64 {
+    for p in prices {
+        if p > limit {
+            break p
+        }
+    }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "finds the first price over the limit" {
+    assert first_over([3, 12, 40], 10) == 12
+    assert first_over([50, 12], 10) == 50
+}
+
+test "nothing over the limit gives 0" {
+    assert first_over([1, 2], 10) == 0
+    assert first_over([], 10) == 0
+}

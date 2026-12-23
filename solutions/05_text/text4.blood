@@ -1,0 +1,31 @@
+// text4.blood
+//
+// `s.len()` counts *bytes*, not characters. A letter like `é` takes two
+// bytes, and a Japanese character takes three. To count what a person
+// sees, loop over `s.chars()`, which gives one character at a time.
+//
+// `char_count` should count the characters in a name. Right now it
+// returns the byte length, so "café" has 5.
+
+namespace exercise
+
+/// The number of characters in `s`.
+pub fn char_count(s: str) -> u64 {
+    let count: u64 = 0
+    for c in s.chars() {
+        count += 1
+    }
+    count
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "plain letters" {
+    assert char_count("tea") == 3
+    assert char_count("") == 0
+}
+
+test "accented and wide characters count once" {
+    assert char_count("café") == 4
+    assert char_count("日本") == 2
+}

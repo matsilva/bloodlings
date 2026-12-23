@@ -1,0 +1,49 @@
+title = "Numbers"
+
+[[exercises]]
+name = "numbers1"
+expect = "type_mismatch"
+hint = '''
+You can't add a `u64` and a `u8` directly. Blood asks you to say when a number changes type.
+Every integer has conversion methods such as `x.to_u64()`. Which of the two should change?
+'''
+
+[[exercises]]
+name = "numbers2"
+expect = "literal_out_of_range"
+hint = '''
+A `u8` stops at 255, so 300 doesn't fit. Pick a wider type for the constant.
+`clamp_level` already converts the constant to a `u64`, so you only need to change one line.
+'''
+
+[[exercises]]
+name = "numbers3"
+expect = "test"
+hint = '''
+The failing test says `integer_overflow`: `seats - sold` went below zero.
+Ask the question before you subtract: `if sold >= seats { ... } else { ... }`.
+'''
+
+[[exercises]]
+name = "numbers4"
+expect = "test"
+hint = '''
+`a + b` is computed as a `u8`, so 200 + 100 doesn't fit. Convert first: `a.to_u64() + b.to_u64()`.
+The result is a `u64` too, and the function must return a `u8`. Convert it back with `.to_u8()`.
+'''
+
+[[exercises]]
+name = "numbers5"
+expect = "test"
+hint = '''
+`to_i64()` drops everything after the decimal point, and 36.6 turns into 36.
+Don't convert at all: `celsius` is already an `f64`. Use float literals such as `9.0` in the formula.
+'''
+
+[[exercises]]
+name = "numbers6"
+expect = "test"
+hint = '''
+`after - before` runs in `u64` and fails when `after` is smaller. Do the subtraction later.
+Convert `after` and `before` to `i64` separately, then subtract the two signed numbers.
+'''

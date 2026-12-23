@@ -1,0 +1,38 @@
+// numbers5.blood
+//
+// `f64` holds numbers with a fraction, like 36.6. Float literals need a decimal
+// point (`9.0`, not `9`), and you can't mix floats and integers.
+//
+// `fahrenheit` converts a temperature, but it throws the fraction away by turning
+// the input into a whole number first. Work in `f64` the whole way:
+// celsius * 9 / 5 + 32.
+//
+// Floats are rarely exactly equal, so the tests use the `close` helper.
+
+namespace exercise
+
+/// Convert degrees Celsius to degrees Fahrenheit.
+pub fn fahrenheit(celsius: f64) -> f64 {
+    celsius * 9.0 / 5.0 + 32.0
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+fn close(a: f64, b: f64) -> bool {
+    let diff = if a > b { a - b } else { b - a }
+    diff < 0.001
+}
+
+test "water boils and freezes" {
+    assert close(fahrenheit(100.0), 212.0)
+    assert close(fahrenheit(0.0), 32.0)
+}
+
+test "fractions count" {
+    assert close(fahrenheit(36.6), 97.88)
+    assert close(fahrenheit(0.5), 32.9)
+}
+
+test "the scales meet at minus forty" {
+    assert close(fahrenheit(-40.0), -40.0)
+}

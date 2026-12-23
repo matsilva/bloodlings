@@ -1,0 +1,28 @@
+// numbers4.blood
+//
+// The type of a calculation decides how big its middle steps can get. With two
+// `u8` values, `a + b` is still a `u8`, so 200 + 100 overflows before the
+// division ever happens.
+//
+// Fix `average`: widen both numbers to `u64` with `.to_u64()`, add and divide
+// there, then convert the answer back with `.to_u8()`.
+
+namespace exercise
+
+/// The average of two bytes, rounded down.
+pub fn average(a: u8, b: u8) -> u8 {
+    (a + b) / 2
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "averages of small numbers" {
+    assert average(0, 1) == 0
+    assert average(10, 20) == 15
+}
+
+test "averages that need room" {
+    assert average(200, 100) == 150
+    assert average(255, 255) == 255
+    assert average(255, 254) == 254
+}

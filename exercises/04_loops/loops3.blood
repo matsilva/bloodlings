@@ -1,0 +1,33 @@
+// loops3.blood
+//
+// `while` repeats its body as long as its condition is true. Here it
+// strips one digit off a copy of `n` each time round and counts them.
+// A parameter can't be changed, so the loop works on the copy `rest`.
+//
+// This works for most numbers, but 0 is written with one digit, and the
+// loop never runs for 0. Handle that case without breaking the others.
+
+namespace exercise
+
+/// How many digits `n` has when written in decimal.
+pub fn count_digits(n: u64) -> u64 {
+    let rest = n
+    let digits: u64 = 0
+    while rest > 0 {
+        rest = rest / 10
+        digits += 1
+    }
+    digits
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "zero has one digit" {
+    assert count_digits(0) == 1
+}
+
+test "counts digits" {
+    assert count_digits(7) == 1
+    assert count_digits(10) == 2
+    assert count_digits(12345) == 5
+}

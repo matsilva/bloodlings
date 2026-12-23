@@ -1,0 +1,23 @@
+// functions1.blood
+//
+// A function body is a block, and the last expression in the block is the value
+// the function returns. There is no `return` needed, and no semicolon.
+//
+// `seconds` should turn minutes into seconds, but it only stores the answer in
+// a `let` and returns nothing. A `let` is a statement, not a value.
+// Make `minutes * 60` the last expression of the body.
+
+namespace exercise
+
+/// How many seconds are in `minutes` minutes?
+pub fn seconds(minutes: u64) -> u64 {
+    let total = minutes * 60
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "a minute has 60 seconds" {
+    assert seconds(1) == 60
+    assert seconds(0) == 0
+    assert seconds(90) == 5400
+}

@@ -1,0 +1,12 @@
+# Bloodlings module metadata. `expect` is how the starting code fails:
+# `test` (it compiles, a test fails) or the name of the one compiler error.
+title = "Quiz 1: functions, numbers, conditions, loops, text"
+
+[[exercises]]
+name = "quiz1"
+expect = "typed_hole"
+hint = '''
+Start with the subtotal: a `let` for `unit_cents * qty`. Then use an `if` on `qty` for the discount.
+Showing cents with two digits comes up twice, so a helper function `money(cents: u64) -> str` is worth it.
+The discount is the subtotal minus one tenth of it, in whole cents.
+'''

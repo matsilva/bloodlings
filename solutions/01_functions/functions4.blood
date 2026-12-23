@@ -1,0 +1,32 @@
+// functions4.blood
+//
+// `return` leaves a function early, before the last line. It is handy for
+// special cases that you want to deal with first.
+//
+// At the miniature railway, children under 5 ride free. Everyone else pays 3
+// coins. Right now `ticket_fee` charges everybody. Add an early `return 0`
+// inside an `if` for the young riders.
+
+namespace exercise
+
+/// The fare in coins for a rider of the given age.
+pub fn ticket_fee(age: u64) -> u64 {
+    if age < 5 {
+        return 0
+    }
+    let fee = 3
+    fee
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "small children ride free" {
+    assert ticket_fee(0) == 0
+    assert ticket_fee(2) == 0
+    assert ticket_fee(4) == 0
+}
+
+test "everyone else pays 3" {
+    assert ticket_fee(5) == 3
+    assert ticket_fee(40) == 3
+}

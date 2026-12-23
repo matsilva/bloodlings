@@ -1,0 +1,20 @@
+// text3.blood
+//
+// Blood has no `+` for strings. To join pieces of text, put them inside
+// one string with `$name` or `${expr}`.
+// `full_name` should give "Ada Lovelace" for "Ada" and "Lovelace".
+// Rewrite the body as a single string with the two names inside it.
+
+namespace exercise
+
+/// A full name such as "Ada Lovelace".
+pub fn full_name(first: str, last: str) -> str {
+    first + " " + last
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "joins first and last name" {
+    assert full_name("Ada", "Lovelace") == "Ada Lovelace"
+    assert full_name("Grace", "Hopper") == "Grace Hopper"
+}

@@ -1,0 +1,23 @@
+// numbers1.blood
+//
+// Blood never converts between number types behind your back. A `u8` (0 to 255)
+// and a `u64` are different types, even when the value would fit.
+//
+// A lift carries a `load` in kilos, and a passenger boards with their weight in
+// `kilos`, a `u8`. `step_in` adds them but the types don't match. Convert the
+// `u8` with `.to_u64()` before adding.
+
+namespace exercise
+
+/// The lift's load after one more passenger steps in.
+pub fn step_in(load: u64, kilos: u8) -> u64 {
+    load + kilos
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "passengers add to the load" {
+    assert step_in(100, 80) == 180
+    assert step_in(0, 255) == 255
+    assert step_in(1000, 0) == 1000
+}

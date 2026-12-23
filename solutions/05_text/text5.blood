@@ -1,0 +1,35 @@
+// text5.blood
+//
+// Real text is messy. `raw.split(",")` cuts a string into a list of pieces,
+// `piece.trim()` removes spaces at both ends, `piece.is_empty()` checks for
+// nothing, and `std.text.join(list, ", ")` glues the pieces back together.
+//
+// `clean_tags` turns " red, green ,, blue " into "red, green, blue".
+// The code splits and joins, but it keeps the spaces and the empty pieces.
+// Trim each piece and skip the ones that end up empty.
+
+namespace exercise
+
+/// Tidies a comma-separated list of tags.
+pub fn clean_tags(raw: str) -> str {
+    let tags: Vec<str> = []
+    for piece in raw.split(",") {
+        let tag = piece.trim()
+        if !tag.is_empty() {
+            tags.push(move tag)
+        }
+    }
+    std.text.join(tags, ", ")
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "trims and skips empty tags" {
+    assert clean_tags(" red, green ,, blue ") == "red, green, blue"
+}
+
+test "edge cases" {
+    assert clean_tags("") == ""
+    assert clean_tags("one") == "one"
+    assert clean_tags(" , ,") == ""
+}

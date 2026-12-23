@@ -1,0 +1,30 @@
+// numbers6.blood
+//
+// `u64` can't be negative. For values that can go down as well as up, use a
+// signed type such as `i64`.
+//
+// `change` reports how much a temperature moved. The subtraction happens in
+// `u64` first, so it traps when the temperature drops. Convert each number to
+// `i64` with `.to_i64()` first, and then subtract.
+
+namespace exercise
+
+/// How far the temperature moved: positive when it rose, negative when it fell.
+pub fn change(before: u64, after: u64) -> i64 {
+    (after - before).to_i64()
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "it got warmer" {
+    assert change(10, 15) == 5
+}
+
+test "it got colder" {
+    assert change(15, 10) == -5
+    assert change(3, 0) == -3
+}
+
+test "no change" {
+    assert change(7, 7) == 0
+}

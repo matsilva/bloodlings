@@ -1,0 +1,30 @@
+// functions2.blood
+//
+// Functions can call other functions. Write the name, then the arguments in
+// parentheses: `square(5)`.
+//
+// A picture frame is a big square with a smaller square cut out of the middle.
+// `square` is already written. Change `frame` so it returns the area of the
+// frame: the outer square's area minus the inner square's area. Use `square`
+// for both.
+
+namespace exercise
+
+/// The area of a square with sides of length `side`.
+pub fn square(side: u64) -> u64 {
+    side * side
+}
+
+/// The area of the wood in a frame: the outer square minus the inner hole.
+pub fn frame(outer: u64, inner: u64) -> u64 {
+    square(outer) - square(inner)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "frame area" {
+    assert frame(5, 3) == 16
+    assert frame(10, 10) == 0
+    assert frame(4, 0) == 16
+    assert frame(2, 1) == 3
+}

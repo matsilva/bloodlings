@@ -1,0 +1,31 @@
+// loops2.blood
+//
+// `for score in scores` visits every item of a list, one at a time.
+// `highest` should find the best score in a game. It keeps the best
+// score so far in `best`, but right now it replaces it with every score
+// it sees, so it ends up with the last one.
+// Only replace `best` when the new score is higher. The empty list gives 0.
+
+namespace exercise
+
+/// The highest of `scores`, or 0 when there are none.
+pub fn highest(scores: Vec<u64>) -> u64 {
+    let best: u64 = 0
+    for s in scores {
+        best = s
+    }
+    best
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "finds the highest score" {
+    assert highest([3, 9, 4]) == 9
+    assert highest([9, 3]) == 9
+    assert highest([1, 2, 3]) == 3
+}
+
+test "one score, and no scores" {
+    assert highest([5]) == 5
+    assert highest([]) == 0
+}

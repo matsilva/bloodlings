@@ -1,0 +1,41 @@
+// text1.blood
+//
+// Inside a string, `$name` inserts a variable and `${expr}` inserts the
+// result of any expression. To write a literal dollar sign, write `$$`.
+//
+// Two things are wrong here:
+//  - `badge` returns only the name. It should be "Ada (engineer)".
+//  - `price_tag` shows 1205 cents as "$12.5". Cents must always have two
+//    digits, so it should be "$12.05". Pad with a zero when the cents are
+//    below 10.
+
+namespace exercise
+
+/// The text on a name badge, such as "Ada (engineer)".
+pub fn badge(name: str, role: str) -> str {
+    "$name ($role)"
+}
+
+/// A price in dollars from a number of cents, such as "$12.05".
+pub fn price_tag(cents: u64) -> str {
+    let rest = cents % 100
+    if rest < 10 {
+        "$$${cents / 100}.0$rest"
+    } else {
+        "$$${cents / 100}.$rest"
+    }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "badges show the role" {
+    assert badge("Ada", "engineer") == "Ada (engineer)"
+    assert badge("Bo", "cook") == "Bo (cook)"
+}
+
+test "prices have two digits of cents" {
+    assert price_tag(1250) == "$12.50"
+    assert price_tag(1205) == "$12.05"
+    assert price_tag(99) == "$0.99"
+    assert price_tag(100) == "$1.00"
+}

@@ -1,0 +1,43 @@
+# Bloodlings module metadata. `expect` is how the starting code fails:
+# `test` (it compiles, a test fails) or the name of the one compiler error.
+title = "Text"
+
+[[exercises]]
+name = "text1"
+expect = "test"
+hint = '''
+Each function has its own mistake. In `badge`, the string only mentions `$name`: add the role in parentheses, using `$role`.
+In `price_tag`, 1205 % 100 is 5, which prints as "5". When the remainder is below 10, write a `0` before it.
+'''
+
+[[exercises]]
+name = "text2"
+expect = "test"
+hint = '''
+Inside the loop, decide what to push with an `if`: `step < done` means the step is finished.
+`line.push(if cond { "a" } else { "b" })` pushes one of two strings.
+'''
+
+[[exercises]]
+name = "text3"
+expect = "invalid_operator"
+hint = '''
+Blood does not add strings with `+`. Replace the whole body with one string literal
+that has both variables inside it, with a space between them.
+'''
+
+[[exercises]]
+name = "text4"
+expect = "test"
+hint = '''
+`len()` returns bytes, and "é" is two bytes. Make a counter with `let count: u64 = 0`,
+then add 1 to it for every `c` in `s.chars()`.
+'''
+
+[[exercises]]
+name = "text5"
+expect = "test"
+hint = '''
+Inside the `for`, make `let tag = piece.trim()` first. Then push `tag` only if it is not empty
+(`tag.is_empty()` is true for an empty string, and `!` flips a bool).
+'''

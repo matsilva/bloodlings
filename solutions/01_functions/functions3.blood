@@ -1,0 +1,30 @@
+// functions3.blood
+//
+// A function must be called with exactly the arguments it declares. A `const`
+// is a named value that never changes; write it in capitals.
+//
+// `total` takes two numbers, but `order_cost` only gives it one. Every item
+// in the shop costs `UNIT_PRICE`. Pass the price as the second argument.
+
+namespace exercise
+
+/// The price of one item, in coins.
+pub const UNIT_PRICE: u64 = 4
+
+/// The cost of `qty` items that cost `each` coins each.
+pub fn total(qty: u64, each: u64) -> u64 {
+    qty * each
+}
+
+/// The cost of an order of `qty` items at the shop price.
+pub fn order_cost(qty: u64) -> u64 {
+    total(qty, UNIT_PRICE)
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "orders cost the unit price per item" {
+    assert order_cost(3) == 12
+    assert order_cost(0) == 0
+    assert order_cost(10) == 40
+}

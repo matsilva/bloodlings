@@ -1,0 +1,34 @@
+// if2.blood
+//
+// Because `if` gives back a value, every branch must give one. An `if` without
+// an `else` has no value when the condition is false, so it can't be used where
+// a number is expected.
+//
+// `ticket_price` is for a museum: children under 12 pay 5, seniors of 65 and
+// over pay 7, and everyone else pays 10. The last case is missing. Add it.
+
+namespace exercise
+
+/// The museum entry price in coins for a visitor of the given age.
+pub fn ticket_price(age: u64) -> u64 {
+    if age < 12 { 5 } else if age >= 65 { 7 }
+}
+
+// ---- Tests: don't change anything below this line. ----
+
+test "children" {
+    assert ticket_price(0) == 5
+    assert ticket_price(6) == 5
+    assert ticket_price(11) == 5
+}
+
+test "seniors" {
+    assert ticket_price(65) == 7
+    assert ticket_price(70) == 7
+}
+
+test "everyone else" {
+    assert ticket_price(12) == 10
+    assert ticket_price(30) == 10
+    assert ticket_price(64) == 10
+}
