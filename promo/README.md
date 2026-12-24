@@ -28,6 +28,10 @@ Files:
 - `record.sh`: the driver (stage, record, trim, render)
 - `card.sh`: the title and closing cards
 - `tmux.conf`, `demo.vim`: styling used only for the recording
+- `poster.png`: the README's preview image, linked to the player. GitHub won't show
+  asciinema.org's SVG preview (its image proxy rejects that response), so the poster is kept
+  here. `record.sh` writes a fresh one to `out/poster.png`: check it, then copy it here
+  (`POSTER_AT=<seconds>` picks the frame)
 - `out/`: the outputs (gitignored; the GIF and MP4 are a few MB)
 
 Tweak `COLS`, `ROWS` and `EDITOR_COLS` in the environment to change the frame size. To view the

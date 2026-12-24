@@ -205,4 +205,20 @@ ffmpeg -y -loglevel error -i "$gif" \
   -vf "fps=30,pad=ceil((iw+64)/2)*2:ceil((ih+64)/2)*2:(ow-iw)/2:(oh-ih)/2:color=0x0d1117,format=yuv420p" \
   -c:v libx264 -preset slow -crf 20 -movflags +faststart "$mp4"
 
-ls -lh "$cast" "$gif" "$mp4"
+# README poster: the error card and hint before the fix, with a play badge in the empty corner.
+# Check it, then copy it over promo/poster.png (the committed one). POSTER_AT picks the frame.
+poster="$out/poster.png"
+if command -v magick >/dev/null; then
+  font=$(fc-match -f '%{file}' 'JetBrainsMono Nerd Font Mono:bold')
+  ffmpeg -y -loglevel error -i "$mp4" -ss "${POSTER_AT:-11}" -frames:v 1 \
+    -vf "crop=iw-64:ih-64:32:32" "$out/frame.png"   # the MP4's frames, minus its padding
+  magick "$out/frame.png" \
+    -fill '#c40000' -draw 'circle 1240,790 1240,730' \
+    -fill white -draw 'polygon 1222,762 1222,818 1270,790' \
+    -font "$font" -pointsize 24 -fill '#e6e6e6' -gravity NorthWest \
+    -annotate +1083+868 'Watch the 50-second demo' \
+    -strip -dither None -colors 256 -define png:compression-level=9 "PNG8:$poster"
+  rm -f "$out/frame.png"
+fi
+
+ls -lh "$cast" "$gif" "$mp4" "$poster"

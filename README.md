@@ -12,9 +12,9 @@ move on to the next.
 It is adapted from [Bloodletter](https://bloodletter.vibes.dev/), the in-browser Blood course
 ([source](https://github.com/aewing/bloodletter)).
 
-[![Bloodlings in action: fix a broken Blood program, save, and watch it turn green](https://asciinema.org/a/3HQGaMfA6K0ZYjsr.svg)](https://asciinema.org/a/3HQGaMfA6K0ZYjsr)
+[![Bloodlings watch mode beside nvim: a use_after_move error, its card and the hint. Click to play the 50-second demo.](promo/poster.png)](https://asciinema.org/a/3HQGaMfA6K0ZYjsr)
 
-<sub>50 seconds, recorded with asciinema: click to play it with selectable text.
+<sub>Click to play the 50-second demo on asciinema.org (the text is selectable).
 <a href="promo/">How it was made</a>.</sub>
 
 > [!NOTE]
