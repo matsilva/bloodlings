@@ -4,3 +4,6 @@
 
 # Your progress through the course
 .bloodlings-state.txt
+
+# Promo recording outputs (promo/record.sh)
+promo/out/

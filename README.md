@@ -12,6 +12,11 @@ move on to the next.
 It is adapted from [Bloodletter](https://bloodletter.vibes.dev/), the in-browser Blood course
 ([source](https://github.com/aewing/bloodletter)).
 
+[![Bloodlings in action: fix a broken Blood program, save, and watch it turn green](https://asciinema.org/a/3HQGaMfA6K0ZYjsr.svg)](https://asciinema.org/a/3HQGaMfA6K0ZYjsr)
+
+<sub>50 seconds, recorded with asciinema: click to play it with selectable text.
+<a href="promo/">How it was made</a>.</sub>
+
 > [!NOTE]
 > Blood is early pre-alpha and changes often. This course is pinned to **Blood 0.0.19**.
 
