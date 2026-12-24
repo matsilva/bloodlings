@@ -1,7 +1,6 @@
 # Writing Bloodlings exercises
 
-This is the contract every exercise follows. `./bloodlings verify` enforces the mechanical parts;
-the rest is taste, and it matters just as much.
+The contract every exercise follows. `./bloodlings verify` checks the mechanical parts.
 
 ## Layout
 
@@ -81,9 +80,8 @@ Rules:
    tests use stand-in layers that the VM can run: your own layers, `std.sys.Fs.Empty`,
    `std.sys.Clock.Fixed` and `std.tasks.Tasks.Deterministic`. (`std.sys.MemFs` needs native
    execution in 0.0.19, so the VM refuses it.)
-9. Tests run in the VM (`blood test --engine vm`). A few std functions need native execution and
-   are refused there with `host effects require native execution` (for example `std.path.join`
-   and `std.sys.MemFs`). Avoid them.
+9. A few std functions need native execution and the VM refuses them with `host effects require
+   native execution` (for example `std.path.join`). Avoid them.
 10. Write idiomatic Blood (see `share/skill/SKILL.md` "Write this" table): `pub` on items, no
     `let mut`, `.Some(x)`/`.None`, `x.to_u64()`, `"$name ${expr}"`, closures `{ x => ... }`, no
     semicolons, one statement per line.

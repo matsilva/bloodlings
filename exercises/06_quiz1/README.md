@@ -8,7 +8,7 @@ This quiz combines everything so far:
 - `04_loops`: repeating work (you may not need a loop here, but a helper may)
 - `05_text`: building strings with `$name`, `${expr}` and `$$`
 
-If a step feels shaky, go back and review that module first. Its README has short examples.
+If a step feels shaky, reread that module's README.
 
 ## How this one differs
 

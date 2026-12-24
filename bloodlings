@@ -1,5 +1,5 @@
 #!/bin/sh
-# Bloodlings launcher: builds the runner (written in Blood) the first time, or after it changes,
+# Bloodlings launcher: builds the runner the first time, or after it changes,
 # then runs it from the course folder. Usage: ./bloodlings [COMMAND] -- see ./bloodlings help
 set -eu
 
@@ -39,7 +39,7 @@ if [ ! -x "$bin" ] || [ ! -f "$bin.sum" ] || [ "$(cat "$bin.sum")" != "$sum" ]; 
   stale=1
 fi
 if [ "$stale" = 1 ]; then
-  echo "Building the Bloodlings runner (first run only, takes a few seconds)..." >&2
+  echo "Building the Bloodlings runner (takes a few seconds)..." >&2
   mkdir -p "$root/.bloodlings/bin"
   if ! log=$(cd "$root/runner" && "$blood" build -o "$bin.tmp" 2>&1); then
     printf '%s\n' "$log" >&2

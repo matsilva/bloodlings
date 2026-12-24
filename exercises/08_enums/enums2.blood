@@ -1,8 +1,8 @@
 // enums2.blood
 //
 // A `match` must cover every variant. If you forget one, Blood refuses the
-// code and tells you which one. That is a gift: when you add a variant to an
-// enum later, the compiler lists every `match` you need to update.
+// code and tells you which one. When you add a variant to an enum later, the
+// compiler lists every `match` you need to update.
 //
 // The `cents` function is missing a branch. Add it. A quarter is worth 25.
 

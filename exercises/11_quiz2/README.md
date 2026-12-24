@@ -1,6 +1,6 @@
 # Quiz 2: structs, enums, options, ownership
 
-A check-up before the next topics. It combines four earlier modules:
+This quiz combines four earlier modules:
 
 - `07_structs`: reading and changing struct fields, `Library` and `Book`.
 - `08_enums`: a `match` over the two kinds of `Request`.

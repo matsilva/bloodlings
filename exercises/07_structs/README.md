@@ -1,11 +1,6 @@
 # Structs
 
-A struct groups related values under one name. Each value is a field with a name and a type. Almost
-everything you model in Blood, such as an order, a lamp or a point on a map, starts as a struct.
-
-In this module you build structs, give fields defaults, copy a struct with a change, attach methods
-to a type, and pass a struct to a function that changes it. You also meet tuples, a quick way to
-return a few values without naming a type.
+A struct groups related values under one name. Each value is a field with a name and a type.
 
 ## Literals and defaults
 

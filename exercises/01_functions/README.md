@@ -2,7 +2,7 @@
 
 Functions are how you name a piece of work and reuse it. A Blood function says what it needs
 (its parameters) and what it gives back (its return type), and the compiler checks both at every
-call. This module covers writing, calling and returning from functions.
+call.
 
 ## The last expression is the result
 

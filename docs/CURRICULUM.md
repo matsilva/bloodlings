@@ -7,8 +7,8 @@ Notation for each exercise: **name** · `expect` · concept. Then the scenario, 
 the starting code, what the fix is, and what the tests must check. Every spec names its scenario
 and its exact defect; authors may adjust small details (a value, a name) when the compiler
 disagrees, as long as the idea and the `expect` stay the same. If an `expect` error name proves
-impossible to produce cleanly, pick the closest natural error and record the change in the
-module's notes.
+impossible to produce cleanly, pick the closest natural error and record the change at the
+end of this file.
 
 Typed holes: `?1: Type` in a body is refused with `typed_hole`, and Blood's report lists the
 expected type and every local in scope. Use them for "write this from scratch" starters.

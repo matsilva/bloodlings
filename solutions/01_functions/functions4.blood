@@ -1,7 +1,7 @@
 // functions4.blood
 //
-// `return` leaves a function early, before the last line. It is handy for
-// special cases that you want to deal with first.
+// `return` leaves a function early, before the last line. Use it to deal
+// with special cases first.
 //
 // At the miniature railway, children under 5 ride free. Everyone else pays 3
 // coins. Right now `ticket_fee` charges everybody. Add an early `return 0`

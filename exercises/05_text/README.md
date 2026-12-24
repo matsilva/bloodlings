@@ -1,7 +1,6 @@
 # Text
 
-Blood's text type is `str`. Text is UTF-8: every character is stored as one or more bytes. This
-module covers the everyday jobs: building text, counting it and cleaning it up.
+Blood's text type is `str`. Text is UTF-8: every character is stored as one or more bytes.
 
 ## Interpolation
 

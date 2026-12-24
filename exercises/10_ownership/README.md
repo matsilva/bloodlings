@@ -2,8 +2,7 @@
 
 Ownership is how Blood knows, at compile time, who is responsible for every piece of memory. There
 is no garbage collector and no reference counting. Each heap value has exactly one owner, and the
-compiler checks every read, change and hand-over. This is the heart of the course: once ownership
-feels natural, the rest of Blood does too.
+compiler checks every read, change and hand-over.
 
 The idea fits in one sentence: **a function says what it will do with each argument, and the caller
 repeats it**. A parameter is one of three kinds, and you can see which at both the definition and

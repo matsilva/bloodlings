@@ -27,7 +27,7 @@ jobs:
         working-directory: runner
         run: blood test
 
-      - name: Every starter fails as intended and every solution passes
+      - name: Verify every exercise
         env:
           NO_COLOR: "1"
         run: ./bloodlings verify

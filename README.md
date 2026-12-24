@@ -1,17 +1,16 @@
 # Bloodlings 🩸
 
 Small exercises to get you used to reading and writing [Blood](https://github.com/anomalyco/blood),
-a fast systems language with ownership checked at compile time, failures listed in function
+a systems language with ownership checked at compile time, failures listed in function
 signatures, services you can swap in tests, and structured concurrency.
 
 Bloodlings is a [Rustlings](https://github.com/rust-lang/rustlings)-style course: **117 exercises
-in 24 modules**, from "what is a function" to services, concurrency and binary data. Every
-exercise is a small Blood file that doesn't compile or doesn't pass its tests yet. You fix it,
-the real Blood compiler checks it, and you move on. The course runner is itself written in Blood.
+in 24 modules**, from "what is a function" to services, concurrency and binary data. Each
+exercise is a small Blood file that doesn't compile or doesn't pass its tests yet: fix it, and
+move on to the next.
 
 It is adapted from [Bloodletter](https://bloodletter.vibes.dev/), the in-browser Blood course
-([source](https://github.com/aewing/bloodletter)), and follows its rule: **no exercise reaches you
-until its solution passes and its starting code fails the way it is meant to.**
+([source](https://github.com/aewing/bloodletter)).
 
 > [!NOTE]
 > Blood is early pre-alpha and changes often. This course is pinned to **Blood 0.0.19**.
@@ -70,29 +69,17 @@ h:hint / l:list / c:check all / x:reset / q:quit ?
 When an exercise passes, press `n` to go to the next one. Your progress is saved in
 `.bloodlings-state.txt`, so you can quit at any time and pick up where you left off.
 
-What the screen shows:
+Under Blood's report, a card names the error, says when Blood raises it and how to fix it (from
+the toolchain's table of diagnostics). The quizzes start from a typed hole such as `?1: str`; when
+Blood stops there, the card shows the type it wants and the names in scope:
 
-- **Blood's report, then a field-guide card.** Every Blood error has a name, and the card under
-  the report says, in Blood's own words, when that error is raised and how to fix it. The table
-  comes from the toolchain's list of diagnostics.
-- **Typed holes explained.** The quizzes start from a hole such as `?1: str`. When Blood stops
-  there, the card shows the type it wants and every name in scope that you could use:
+```text
+  ┃ typed_hole · Blood wants a value of type str here
+  ┃ In scope: item: str, unit_cents: u64, qty: u64
+```
 
-  ```text
-    ┃ typed_hole · Blood wants a value of type str here
-    ┃ In scope: item: str, unit_cents: u64, qty: u64
-  ```
-
-- **A vial that fills** as you finish exercises, drawn to an eighth of a cell, and one pip per
-  exercise in the current module: `●` done, `◉` where you are, `○` still to do. Finishing a
-  module's last exercise says so.
-- **How long Blood took** for each run, and a `◐ Blood is checking...` note while it works.
-- **The terminal's title** shows the current exercise and `✓` or `✗`, so you can see the result
-  from your editor. Your old title comes back when you quit.
-
-Colors use Blood's crimson on terminals with 256 colors (`COLORTERM` set, or a `TERM` ending in
-`256color`) and plain red elsewhere. Set `NO_COLOR=1` for no colors at all. `check` draws a live
-progress bar only when its output is a terminal, so logs and CI output stay clean.
+The pips after the module name are its exercises: `●` done, `◉` current, `○` to do. The
+terminal's title shows the current exercise and `✓` or `✗`.
 
 ## Watch mode keys
 
@@ -143,18 +130,14 @@ test "a minute has 60 seconds" {
 ```
 
 - The comment at the top explains the idea and the task.
-- Your code goes above the marker line. The tests below it define "done"; read them, they tell
-  you exactly what the code must do.
-- Every Blood error has a name (`type_mismatch`, `use_after_move`, ...). The runner shows the
-  compiler's report with the file, line and column, so you can jump straight to the problem.
+- Your code goes above the marker line. The tests below it define "done": read them first.
 - Each module folder has a `README.md` that teaches its ideas with short examples. Read it before
   you start the module.
-- Stuck? Press `h`. Still stuck? Every exercise has a worked solution in `solutions/`, and the
-  runner points you to it once you've passed, so you can compare.
+- Stuck? Press `h`. Every exercise also has a solution in `solutions/`; once you pass, the runner
+  points you to it so you can compare.
 
-Exercises run in a sandbox of sorts: each one is compiled as its own package with no
-capabilities, so the compiler refuses code that uses real files, the network, processes or C, and
-tests that run too long are stopped.
+Each exercise is compiled as its own package with no capabilities: code that uses real files,
+the network, processes or C is refused, and a test that runs longer than 10 seconds is stopped.
 
 ## What you'll learn
 
@@ -192,8 +175,8 @@ tests that run too long are stopped.
   `BLOODLINGS_BLOOD=/path/to/blood ./bloodlings`.
 - **`Building the runner failed`**: Blood needs Clang 16+ to build native programs; check
   `clang --version`. Exercises themselves run in Blood's own VM and don't need Clang.
-- **Watch mode needs a terminal**: run `./bloodlings` in a real terminal. In other places (CI,
-  editors' output panes), use `./bloodlings run`.
+- **Watch mode needs a terminal**: elsewhere (CI, an editor's output pane), use
+  `./bloodlings run`.
 - **Colors**: set `NO_COLOR=1` to turn them off.
 - **Start over**: delete `.bloodlings-state.txt`. Reset one exercise with
   `./bloodlings reset NAME` (or `x` in watch mode).
@@ -209,7 +192,7 @@ tests that run too long are stopped.
 `verify` copies every starter and solution into its own package, compiles and tests them, and
 checks that each starter fails the way its `info.toml` says (a failing test, or exactly one named
 compiler error), that each solution passes, and that the locked tests below the marker are
-identical in both. CI runs it on every push. See [docs/AUTHORING.md](docs/AUTHORING.md) for the
+identical in both. See [docs/AUTHORING.md](docs/AUTHORING.md) for the
 exercise format and [docs/CURRICULUM.md](docs/CURRICULUM.md) for the design of every exercise.
 
 The runner lives in [`runner/`](runner): a Blood package with its own unit tests

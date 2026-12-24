@@ -1,6 +1,6 @@
 # Conditions
 
-Programs make choices. In Blood `if` is an expression: it produces a value, so it can be the last
+In Blood `if` is an expression: it produces a value, so it can be the last
 line of a function or the right side of a `let`.
 
 ## `if` and `else`

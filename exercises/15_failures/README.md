@@ -39,7 +39,7 @@ fn first_ok(a: str) -> bool {
 }
 ```
 
-Inside a `test` block no `fails` row is needed: a `?` that sees a failure just fails the test.
+Inside a `test` block no `fails` row is needed: a `?` that sees a failure fails the test.
 
 ## Errors you will meet
 

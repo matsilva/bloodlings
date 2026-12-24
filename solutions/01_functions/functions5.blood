@@ -1,7 +1,7 @@
 // functions5.blood
 //
-// Time to write a whole function yourself. The tests below call `is_even`,
-// but it doesn't exist yet, so the compiler can't find the name.
+// The tests below call `is_even`, but it doesn't exist yet, so the compiler
+// can't find the name.
 //
 // Write it above the marker line. It takes a `u64` called `n` and returns a
 // `bool`: true when `n` divides by 2 with nothing left over. The `%` operator

@@ -1,6 +1,6 @@
 // quiz3.blood
 //
-// Quiz 3. Time to combine lists, closures, maps and failures.
+// Quiz 3: lists, closures, maps and failures.
 //
 // A cafe writes its orders on a sheet, one per line, as `item:count`:
 //

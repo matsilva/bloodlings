@@ -1,6 +1,6 @@
 # Tests and contracts
 
-Blood lets you say what your code should do in several ways, and checks every one of them. A
+Blood has several ways to state what your code should do. A
 `test` block runs your code and asserts what comes out. A **contract** (`requires`, `ensures`)
 is part of a function's signature, so every caller is checked against it. A **refined type**
 limits the values a type can hold. A **budget** limits what a function may cost. And a

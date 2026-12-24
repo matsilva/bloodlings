@@ -1,13 +1,10 @@
 # Final project
 
-Congratulations: you have reached the end of the course. You started with a function that
-returns `false` and you now know enough Blood to build real programs: values and types,
-ownership, failures in signatures, services and layers, tests and contracts, concurrency, bytes
-and the standard library.
+This module draws on the whole course: values and types, ownership, failures in signatures,
+services and layers, tests and contracts.
 
-The two exercises here are small, but they are *yours*: instead of fixing a line, you write the
-body from nothing. The starting code uses typed holes, written `?1: Type`. A hole is a promise to
-fill in later. The compiler refuses it with `typed_hole`, and its report names the type the hole
+Instead of fixing a line, you write each body from nothing. The starting code uses typed holes,
+written `?1: Type`. The compiler refuses a hole with `typed_hole`, and its report names the type the hole
 needs and the local names you can use. Replace each hole with real code.
 
 ## What the project draws on
@@ -44,7 +41,4 @@ and `n` is in scope. That is your outline for the real code.
 - Make a project of your own: `blood new hello && cd hello && blood test && blood run`.
 - Read Blood's examples and the docs: https://github.com/anomalyco/blood/blob/main/docs/guide/README.md
 - Practice more with the lessons at https://bloodletter.vibes.dev/, the course Bloodlings is adapted from.
-- Change an exercise. Break it in a new way, then fix it. Writing tests for your own idea is the
-  best practice there is.
-
-Thank you for learning Blood with Bloodlings.
+- Change an exercise. Break it in a new way, then fix it, or write tests for an idea of your own.

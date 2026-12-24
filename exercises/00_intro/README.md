@@ -1,6 +1,6 @@
 # Introduction
 
-Welcome to Bloodlings. Each exercise is a small Blood file that doesn't compile or doesn't
+Each exercise is a small Blood file that doesn't compile or doesn't
 pass its tests yet. You fix it.
 
 ## How an exercise works
@@ -9,7 +9,7 @@ pass its tests yet. You fix it.
 - Your code goes above the line `// ---- Tests: don't change anything below this line. ----`.
 - The tests below that line are what "done" means. Read them: they show exactly what your code
   must do.
-- Save the file. The runner compiles it with the real Blood compiler and runs its tests.
+- Save the file. The runner compiles it and runs its tests.
 
 ## Reading a report
 

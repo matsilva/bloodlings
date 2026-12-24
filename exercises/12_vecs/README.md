@@ -1,7 +1,7 @@
 # Lists
 
-A `Vec<T>` is a list of values that all have type `T`, and it can grow. Lists are everywhere in
-Blood programs: guests, prices, words. Items sit at positions that start at 0.
+A `Vec<T>` is a list of values that all have type `T`, and it can grow. Items sit at positions
+that start at 0.
 
 Blood also has a list type you can't grow, written `[T]`, called a slice. Functions that only
 read a list often take `[T]`, and a `Vec<T>` can be passed to them.

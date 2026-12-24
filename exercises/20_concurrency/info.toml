@@ -5,7 +5,7 @@ name = "concurrency1"
 expect = "service_wiring"
 hint = '''
 `all` needs the `std.tasks.Tasks` service. A function that uses it must say so with
-`needs { std.tasks.Tasks }` in its signature, just like any other service.
+`needs { std.tasks.Tasks }` in its signature, like any other service.
 Look at the `breakfast` signature: it is the place to add it.
 '''
 

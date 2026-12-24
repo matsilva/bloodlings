@@ -7,7 +7,7 @@ This quiz combines the last four modules:
 - `14_maps`: `Map`, `insert` and reading a value back with a default
 - `15_failures`: `fails { .. }`, `fail`, `try { .. } catch { .. }` and `??`
 
-If a step feels shaky, go back and review that module first. Its README has short examples.
+Each module's README has short examples if you need a refresher.
 
 ## How this one differs
 
@@ -21,8 +21,7 @@ pub fn double(n: u64) -> u64 {
 }
 ```
 
-You can add helper functions above the tests, and splitting a job into small functions is a good
-idea.
+You can add helper functions above the tests.
 
 ## Errors you will meet
 

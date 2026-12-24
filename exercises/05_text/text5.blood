@@ -1,8 +1,8 @@
 // text5.blood
 //
-// Real text is messy. `raw.split(",")` cuts a string into a list of pieces,
-// `piece.trim()` removes spaces at both ends, `piece.is_empty()` checks for
-// nothing, and `std.text.join(list, ", ")` glues the pieces back together.
+// `raw.split(",")` cuts a string into a list of pieces, `piece.trim()` removes
+// spaces at both ends, `piece.is_empty()` checks for nothing, and
+// `std.text.join(list, ", ")` glues the pieces back together.
 //
 // `clean_tags` turns " red, green ,, blue " into "red, green, blue".
 // The code splits and joins, but it keeps the spaces and the empty pieces.

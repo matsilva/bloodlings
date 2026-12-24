@@ -1,6 +1,6 @@
 // options2.blood
 //
-// The simplest way to deal with an `Option` is a fallback:
+// One way to deal with an `Option` is a fallback:
 // `x ?? other` is the value inside `x`, or `other` when `x` is `.None`.
 //
 // `display_name` should show the nickname when there is one, and the real name

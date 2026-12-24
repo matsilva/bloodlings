@@ -1,9 +1,7 @@
 # Loops
 
-Programs repeat things: add up a till roll, search a list, count digits. Blood has four ways to
-repeat, and each one fits a different shape of problem. Use `for` when you know what you are going
-through, `while` when you repeat until a condition changes, and `loop` when you keep going until you
-find something.
+Use `for` when you know what you are going through, `while` when you repeat until a condition
+changes, and `loop` when you keep going until you find something.
 
 ## `for` and ranges
 

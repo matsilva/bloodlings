@@ -1,8 +1,8 @@
 # The standard library
 
-Blood comes with a large standard library: parsing numbers, splitting text, JSON, durations and
-more. You write `std.` and the module, and everything works without installing anything. This
-module is a tour of the pieces you will use most. `blood guide std` lists the rest, and
+The standard library covers parsing numbers, splitting text, JSON, durations and more. You
+write `std.` and the module name; there is nothing to install. This module covers the pieces you
+will use most. `blood guide std` lists the rest, and
 `std.sig` in Blood's skill folder has every signature.
 
 ## Parsing numbers

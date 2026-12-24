@@ -1,6 +1,6 @@
 // maps5.blood
 //
-// This exercise puts lists and maps together. `text.split(" ")` cuts a text into words.
+// `text.split(" ")` cuts a text into words.
 //
 // Task: `most_common` returns the word that appears most often in `text`. If two words are tied,
 // the one that appears first in the text wins. The starter counts the words correctly, and then

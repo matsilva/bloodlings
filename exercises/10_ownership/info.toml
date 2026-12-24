@@ -1,5 +1,3 @@
-# Bloodlings module metadata. `expect` is how the starting code fails:
-# `test` (it compiles, a test fails) or the name of the one compiler error.
 title = "Ownership"
 
 [[exercises]]
@@ -42,7 +40,7 @@ Return the copy.
 name = "ownership5"
 expect = "convention_mismatch"
 hint = '''
-`fill` asks for a `mut` glass, so every call must say so out loud.
+`fill` asks for a `mut` glass, so every call must say so.
 Compare the call `fill(glass, 50)` with how the tests call `refill`.
 Write `mut` in front of the argument.
 '''

@@ -154,7 +154,7 @@ pub fn watch(course: Course, mut prog: Progress, p: Paint) -> u8 needs { std.sys
         }
         std.sys.Poll.close(mut poller)?
         clear_screen()
-        emit("See you soon. Run ${p.cyan("./bloodlings")} to continue where you left off.\n")
+        emit("Run ${p.cyan("./bloodlings")} to continue where you left off.\n")
         0
     } catch {
         std.sys.IoError { kind, path } => fail Trouble { message: "Watch mode stopped: ${std.text.show(kind)} $path" },
@@ -191,7 +191,7 @@ pub fn frame(course: Course, prog: Progress, e: Exercise, o: Outcome, show_hint:
     }
     if o.passed() {
         if next_pending(course, prog, e.name).is_some() {
-            out.push("When you're done experimenting, press ${p.bold("n")} for the next exercise.\n")
+            out.push("Press ${p.bold("n")} for the next exercise.\n")
         } else {
             out.push(p.green(p.bold("That was the last one! Press n to finish.\n")))
         }
@@ -231,14 +231,7 @@ pub fn finale(course: Course, prog: Progress, p: Paint) -> str {
     out.push(p.shade(2, "  █▄▄▀  █▄▄▄  █▄▄█  █▄▄█  █▄▄▀  █▄▄▄  █  █  ▀█  █▄▄█  ▄▄▄▀\n"))
     out.push(p.shade(3, "     ▀        ▀            ▀           ▀       ▀         \n"))
     out.push("\n")
-    out.push(p.bold("You finished all ${done_count(course, prog)} exercises. You can write Blood now.\n"))
-    let refusals: Vec<str> = []
-    let modules: Vec<str> = []
-    for e in course.exercises {
-        if e.expect != "test" && !refusals.contains(e.expect) { refusals.push(e.expect.clone()) }
-        if !modules.contains(e.dir) { modules.push(e.dir.clone()) }
-    }
-    out.push(p.dim("${modules.len()} modules, and ${refusals.len()} of Blood's refusals met by name.\n\n"))
+    out.push(p.bold("You finished all ${done_count(course, prog)} exercises.\n\n"))
     out.push("Where to go next:\n")
     out.push("  ${p.blood("•")} Read Blood's guides:   blood guide list\n")
     out.push("  ${p.blood("•")} Start a project:       blood new my_app && cd my_app && blood test\n")
